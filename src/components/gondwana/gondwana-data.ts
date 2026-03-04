@@ -1,0 +1,110 @@
+export type Lesson = {
+  id: string;
+  title: string;
+  description: string;
+  material: string;
+  duration: string;
+};
+
+export type Module = {
+  id: string;
+  title: string;
+  summary: string;
+  lessons: Lesson[];
+};
+
+export type FlattenedLesson = Lesson & {
+  moduleId: string;
+  moduleTitle: string;
+  moduleSummary: string;
+  globalIndex: number;
+};
+
+export const modules: Module[] = [
+  {
+    id: "gondwana",
+    title: "Gondwana Module",
+    summary: "Culture, positioning, and the foundations of the journey.",
+    lessons: [
+      {
+        id: "gondwana-vision",
+        title: "Fundamentos Gondwana",
+        description:
+          "Understand the internal learning journey, the purpose of Gondwana, and the behavior expected throughout the platform.",
+        material: "gondwana-fundamentos.pdf",
+        duration: "08:32",
+      },
+      {
+        id: "gondwana-playbook",
+        title: "Narrativa e Proposta de Valor",
+        description:
+          "Learn how to present Gondwana with clarity, connect the core narrative to real scenarios, and strengthen the discovery conversation.",
+        material: "gondwana-proposta-valor.pdf",
+        duration: "12:18",
+      },
+    ],
+  },
+  {
+    id: "tools",
+    title: "Tools Module",
+    summary: "Rituals, tooling, and operational fluency for daily execution.",
+    lessons: [
+      {
+        id: "tools-stack",
+        title: "Ferramentas Essenciais",
+        description:
+          "Map the internal toolkit, discover the ideal flow for each activity, and practice the fastest path for execution with confidence.",
+        material: "ferramentas-essenciais.pdf",
+        duration: "10:47",
+      },
+      {
+        id: "tools-routine",
+        title: "Mapa de Prospecção",
+        description:
+          "Build a repeatable prospecting routine, combine research with prioritization, and identify signals that raise conversion quality.",
+        material: "mapa-de-prospeccao.pdf",
+        duration: "09:56",
+      },
+    ],
+  },
+  {
+    id: "sales",
+    title: "Sales Module",
+    summary: "Commercial cadence, objection handling, and closing confidence.",
+    lessons: [
+      {
+        id: "sales-discovery",
+        title: "Diagnóstico Comercial",
+        description:
+          "Use consultative questions, structure a stronger conversation, and surface the pains that move deals forward faster.",
+        material: "diagnostico-comercial.pdf",
+        duration: "13:05",
+      },
+      {
+        id: "sales-final",
+        title: "Fechamento e Próximos Passos",
+        description:
+          "Consolidate the learning path, lead the closing with confidence, and prepare the next stage of the customer journey.",
+        material: "fechamento-e-proximos-passos.pdf",
+        duration: "11:21",
+      },
+    ],
+  },
+];
+
+export const flattenedLessons: FlattenedLesson[] = modules
+  .flatMap((module) =>
+    module.lessons.map((lesson) => ({
+      ...lesson,
+      moduleId: module.id,
+      moduleTitle: module.title,
+      moduleSummary: module.summary,
+    })),
+  )
+  .map((lesson, globalIndex) => ({
+    ...lesson,
+    globalIndex,
+  }));
+
+export const totalLessons = flattenedLessons.length;
+export const firstLesson = flattenedLessons[0];
