@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Marcellus&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -10,7 +11,7 @@
     --foreground: 39 67% 77%;
 
     --card: 193 42% 20%;
-    --card-foreground: 39 67% 77%;
+    --card-foreground: 15 79.0698% 33.7255%;
 
     --popover: 193 42% 18%;
     --popover-foreground: 39 67% 77%;
