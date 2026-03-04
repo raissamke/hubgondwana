@@ -65,7 +65,7 @@ describe("Gondwana learning platform", () => {
   });
 
   it("logs in, unlocks the next lesson, and signs out", async () => {
-    render(<App />);
+    render(App());
 
     fireEvent.click(await screen.findByRole("button", { name: /sign in with google/i }));
 
