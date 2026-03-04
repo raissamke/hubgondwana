@@ -6,124 +6,21 @@ import {
   ChevronRight,
   Download,
   LockKeyhole,
+  LogOut,
   PlayCircle,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
-type Lesson = {
-  id: string;
-  title: string;
-  description: string;
-  material: string;
-  duration: string;
-};
-
-type Module = {
-  id: string;
-  title: string;
-  summary: string;
-  lessons: Lesson[];
-};
-
-type FlattenedLesson = Lesson & {
-  moduleId: string;
-  moduleTitle: string;
-  moduleSummary: string;
-  globalIndex: number;
-};
-
-const modules: Module[] = [
-  {
-    id: "gondwana",
-    title: "Gondwana Module",
-    summary: "Culture, positioning, and the foundations of the journey.",
-    lessons: [
-      {
-        id: "gondwana-vision",
-        title: "Fundamentos Gondwana",
-        description:
-          "Understand the internal learning journey, the purpose of Gondwana, and the behavior expected throughout the platform.",
-        material: "gondwana-fundamentos.pdf",
-        duration: "08:32",
-      },
-      {
-        id: "gondwana-playbook",
-        title: "Narrativa e Proposta de Valor",
-        description:
-          "Learn how to present Gondwana with clarity, connect the core narrative to real scenarios, and strengthen the discovery conversation.",
-        material: "gondwana-proposta-valor.pdf",
-        duration: "12:18",
-      },
-    ],
-  },
-  {
-    id: "tools",
-    title: "Tools Module",
-    summary: "Rituals, tooling, and operational fluency for daily execution.",
-    lessons: [
-      {
-        id: "tools-stack",
-        title: "Ferramentas Essenciais",
-        description:
-          "Map the internal toolkit, discover the ideal flow for each activity, and practice the fastest path for execution with confidence.",
-        material: "ferramentas-essenciais.pdf",
-        duration: "10:47",
-      },
-      {
-        id: "tools-routine",
-        title: "Mapa de Prospecção",
-        description:
-          "Build a repeatable prospecting routine, combine research with prioritization, and identify signals that raise conversion quality.",
-        material: "mapa-de-prospeccao.pdf",
-        duration: "09:56",
-      },
-    ],
-  },
-  {
-    id: "sales",
-    title: "Sales Module",
-    summary: "Commercial cadence, objection handling, and closing confidence.",
-    lessons: [
-      {
-        id: "sales-discovery",
-        title: "Diagnóstico Comercial",
-        description:
-          "Use consultative questions, structure a stronger conversation, and surface the pains that move deals forward faster.",
-        material: "diagnostico-comercial.pdf",
-        duration: "13:05",
-      },
-      {
-        id: "sales-final",
-        title: "Fechamento e Próximos Passos",
-        description:
-          "Consolidate the learning path, lead the closing with confidence, and prepare the next stage of the customer journey.",
-        material: "fechamento-e-proximos-passos.pdf",
-        duration: "11:21",
-      },
-    ],
-  },
-];
-
-const flattenedLessons: FlattenedLesson[] = modules.flatMap((module) =>
-  module.lessons.map((lesson) => ({
-    ...lesson,
-    moduleId: module.id,
-    moduleTitle: module.title,
-    moduleSummary: module.summary,
-    globalIndex: 0,
-  })),
-);
-
-flattenedLessons.forEach((lesson, index) => {
-  lesson.globalIndex = index;
-});
-
-const totalLessons = flattenedLessons.length;
-const firstLesson = flattenedLessons[0];
+import {
+  firstLesson,
+  flattenedLessons,
+  modules,
+  totalLessons,
+} from "./gondwana-data";
 
 const triggerCelebration = () => {
   if (typeof window === "undefined") return;
@@ -153,13 +50,17 @@ const triggerCelebration = () => {
 };
 
 export function GondwanaLearningExperience() {
-  const [isSignedIn, setIsSignedIn] = useState(false);
+  const { profile, signOutUser } = useAuth();
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
   const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
 
   const completedLessonSet = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
+  const lessonsById = useMemo(
+    () => new Map(flattenedLessons.map((lesson) => [lesson.id, lesson])),
+    [],
+  );
   const completedCount = completedLessonIds.length;
-  const activeLesson = flattenedLessons.find((lesson) => lesson.id === activeLessonId) ?? firstLesson;
+  const activeLesson = lessonsById.get(activeLessonId) ?? firstLesson;
   const activeIndex = activeLesson.globalIndex;
   const nextLesson = flattenedLessons[activeIndex + 1];
   const hasCompletedActiveLesson = completedLessonSet.has(activeLesson.id);
@@ -201,32 +102,16 @@ export function GondwanaLearningExperience() {
     setActiveLessonId(nextLesson.id);
   };
 
-  if (!isSignedIn) {
-    return (
-      <div className="gondwana-app min-h-screen">
-        <main className="container flex min-h-screen items-center justify-center py-8">
-          <section className="gondwana-shell mx-auto w-full max-w-2xl px-6 py-10 text-center sm:px-10 sm:py-14">
-            <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 text-foreground shadow-glow">
-              <Sparkles className="h-8 w-8" />
-            </div>
-            <p className="module-chip mt-6">Internal learning platform</p>
-            <h1 className="mt-6 font-display text-4xl leading-tight sm:text-5xl">
-              Trilha de Aprendizagem Gondwana
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              A modern, gamified journey for internal onboarding, tools mastery, and sales confidence.
-            </p>
-            <Button className="mt-10 w-full" variant="google" size="xl" onClick={() => setIsSignedIn(true)}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-panel text-sm font-display">
-                G
-              </span>
-              <span>Sign in with Google</span>
-            </Button>
-          </section>
-        </main>
-      </div>
-    );
-  }
+  const handleSignOut = async () => {
+    try {
+      await signOutUser();
+    } catch {
+      toast({
+        title: "Sign out failed",
+        description: "Please try again.",
+      });
+    }
+  };
 
   return (
     <div className="gondwana-app min-h-screen py-6 sm:py-8">
@@ -245,6 +130,19 @@ export function GondwanaLearningExperience() {
                 </div>
               </div>
 
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/25 px-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Signed in</p>
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {profile?.name ?? profile?.email ?? "Google user"}
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" onClick={handleSignOut}>
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
+              </div>
+
               <div className="mt-6 space-y-5">
                 {modules.map((module) => (
                   <div key={module.id} className="gondwana-card p-3">
@@ -254,7 +152,7 @@ export function GondwanaLearningExperience() {
                     </div>
                     <div className="space-y-2">
                       {module.lessons.map((lesson) => {
-                        const lessonMeta = flattenedLessons.find((item) => item.id === lesson.id)!;
+                        const lessonMeta = lessonsById.get(lesson.id) ?? firstLesson;
                         const lessonCompleted = completedLessonSet.has(lesson.id);
                         const lessonLocked = !isUnlocked(lessonMeta.globalIndex);
                         const lessonCurrent = activeLessonId === lesson.id;
