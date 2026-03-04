@@ -9,7 +9,7 @@ vi.mock("canvas-confetti", () => ({
 
 describe("Gondwana learning platform", () => {
   it("unlocks the next lesson after simulating the video end", () => {
-    render(<App />);
+    render(App());
 
     fireEvent.click(screen.getByRole("button", { name: /sign in with google/i }));
 
