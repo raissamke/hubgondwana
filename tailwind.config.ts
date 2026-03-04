@@ -72,24 +72,25 @@ export default {
   				ring: 'hsl(var(--sidebar-ring))'
   			}
   		},
-  		fontFamily: {
-  			display: [
-  				'Sora',
-  				'sans-serif'
-  			],
-  			body: [
-  				'Manrope',
-  				'sans-serif'
-  			],
-  			sans: [
-  				'ui-sans-serif',
-  				'system-ui',
-  				'sans-serif',
-  				'Apple Color Emoji',
-  				'Segoe UI Emoji',
-  				'Segoe UI Symbol',
-  				'Noto Color Emoji'
-  			],
+			fontFamily: {
+				display: [
+					'Marcellus',
+					'serif'
+				],
+				body: [
+					'Inter',
+					'sans-serif'
+				],
+				sans: [
+					'Inter',
+					'ui-sans-serif',
+					'system-ui',
+					'sans-serif',
+					'Apple Color Emoji',
+					'Segoe UI Emoji',
+					'Segoe UI Symbol',
+					'Noto Color Emoji'
+				],
   			serif: [
   				'ui-serif',
   				'Georgia',
