@@ -1,96 +1,102 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 193 54% 17%;
+    --foreground: 39 67% 77%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 193 42% 20%;
+    --card-foreground: 39 67% 77%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 193 42% 18%;
+    --popover-foreground: 39 67% 77%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 15 59% 40%;
+    --primary-foreground: 39 67% 90%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 195 21% 33%;
+    --secondary-foreground: 39 32% 89%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 194 24% 24%;
+    --muted-foreground: 195 18% 68%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 194 23% 30%;
+    --accent-foreground: 39 67% 83%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 39 67% 90%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 194 25% 31%;
+    --input: 194 25% 28%;
+    --ring: 15 59% 40%;
 
-    --radius: 0.5rem;
+    --surface: 194 38% 22%;
+    --panel: 193 37% 20%;
+    --panel-foreground: 39 67% 77%;
+    --highlight: 15 59% 40%;
+    --highlight-foreground: 39 67% 90%;
+    --success: 144 52% 44%;
+    --success-foreground: 144 45% 96%;
+    --glow: 39 67% 77%;
 
-    --sidebar-background: 0 0% 98%;
+    --radius: 1.25rem;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --gradient-shell: linear-gradient(145deg, hsl(var(--background)) 0%, hsl(194 42% 14%) 55%, hsl(193 46% 12%) 100%);
+    --gradient-panel: linear-gradient(180deg, hsl(194 33% 24% / 0.96) 0%, hsl(193 35% 18% / 0.95) 100%);
+    --gradient-hero: radial-gradient(circle at top, hsl(var(--glow) / 0.18), transparent 34%), linear-gradient(135deg, hsl(var(--background)) 0%, hsl(194 46% 14%) 100%);
+    --shadow-soft: 0 22px 50px -24px hsl(193 64% 7% / 0.72);
+    --shadow-glow: 0 16px 40px -20px hsl(var(--highlight) / 0.8);
 
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 193 37% 19%;
+    --sidebar-foreground: 39 67% 77%;
+    --sidebar-primary: 15 59% 40%;
+    --sidebar-primary-foreground: 39 67% 90%;
+    --sidebar-accent: 194 23% 28%;
+    --sidebar-accent-foreground: 39 67% 83%;
+    --sidebar-border: 194 25% 31%;
+    --sidebar-ring: 15 59% 40%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 193 54% 17%;
+    --foreground: 39 67% 77%;
+    --card: 193 42% 20%;
+    --card-foreground: 39 67% 77%;
+    --popover: 193 42% 18%;
+    --popover-foreground: 39 67% 77%;
+    --primary: 15 59% 40%;
+    --primary-foreground: 39 67% 90%;
+    --secondary: 195 21% 33%;
+    --secondary-foreground: 39 32% 89%;
+    --muted: 194 24% 24%;
+    --muted-foreground: 195 18% 68%;
+    --accent: 194 23% 30%;
+    --accent-foreground: 39 67% 83%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 39 67% 90%;
+    --border: 194 25% 31%;
+    --input: 194 25% 28%;
+    --ring: 15 59% 40%;
+    --surface: 194 38% 22%;
+    --panel: 193 37% 20%;
+    --panel-foreground: 39 67% 77%;
+    --highlight: 15 59% 40%;
+    --highlight-foreground: 39 67% 90%;
+    --success: 144 52% 44%;
+    --success-foreground: 144 45% 96%;
+    --glow: 39 67% 77%;
+    --sidebar-background: 193 37% 19%;
+    --sidebar-foreground: 39 67% 77%;
+    --sidebar-primary: 15 59% 40%;
+    --sidebar-primary-foreground: 39 67% 90%;
+    --sidebar-accent: 194 23% 28%;
+    --sidebar-accent-foreground: 39 67% 83%;
+    --sidebar-border: 194 25% 31%;
+    --sidebar-ring: 15 59% 40%;
   }
 }
 
@@ -99,7 +105,131 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply min-h-screen bg-background bg-hero font-body text-foreground antialiased;
+  }
+
+  ::selection {
+    background: hsl(var(--highlight) / 0.35);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer components {
+  .gondwana-app {
+    @apply relative isolate overflow-hidden;
+  }
+
+  .gondwana-app::before,
+  .gondwana-app::after {
+    content: "";
+    position: fixed;
+    inset: auto;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 9999px;
+    filter: blur(18px);
+    opacity: 0.45;
+  }
+
+  .gondwana-app::before {
+    top: 6rem;
+    left: max(1rem, 4vw);
+    height: 12rem;
+    width: 12rem;
+    background: hsl(var(--highlight) / 0.18);
+    animation: float 9s ease-in-out infinite;
+  }
+
+  .gondwana-app::after {
+    right: max(1rem, 4vw);
+    bottom: 5rem;
+    height: 10rem;
+    width: 10rem;
+    background: hsl(var(--glow) / 0.12);
+    animation: float 11s ease-in-out infinite reverse;
+  }
+
+  .gondwana-shell {
+    @apply relative overflow-hidden rounded-[calc(var(--radius)+0.5rem)] border border-border/70 bg-panel/85 shadow-soft backdrop-blur-xl;
+  }
+
+  .gondwana-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--pointer-x, 20%) var(--pointer-y, 20%), hsl(var(--glow) / 0.12), transparent 28%);
+    transition: background-position 160ms ease-out;
+  }
+
+  .gondwana-card {
+    @apply rounded-[calc(var(--radius)+0.15rem)] border border-border/60 bg-surface/80 shadow-soft backdrop-blur-md;
+  }
+
+  .gondwana-video {
+    @apply relative overflow-hidden rounded-[calc(var(--radius)+0.3rem)] border border-border/60 bg-panel bg-panel shadow-soft;
+  }
+
+  .gondwana-video::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.55) 100%);
+    pointer-events: none;
+  }
+
+  .module-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-border/70 bg-accent/55 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground;
+  }
+
+  .lesson-row {
+    @apply flex w-full items-center gap-3 rounded-2xl border border-transparent px-3 py-3 text-left text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .lesson-row:hover {
+    @apply border-border/60 bg-accent/40;
+  }
+
+  .lesson-row[data-state="current"] {
+    @apply border-highlight/50 bg-highlight/15 shadow-glow;
+  }
+
+  .lesson-row[data-state="completed"] {
+    @apply bg-success/10;
+  }
+
+  .lesson-row[data-state="locked"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .progress-track {
+    @apply h-3 overflow-hidden rounded-full bg-accent/60;
+  }
+
+  .progress-bar {
+    @apply h-full rounded-full bg-primary shadow-glow transition-all duration-500;
+  }
+
+  .glass-divider {
+    @apply border-t border-border/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
