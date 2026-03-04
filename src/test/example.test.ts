@@ -18,7 +18,7 @@ describe("Gondwana learning platform", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /simulate video end/i }));
 
-    expect(screen.getByText(/parabéns, nova fase liberada!/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/parabéns, nova fase liberada!/i);
     expect(screen.getByRole("button", { name: /next video/i })).toBeEnabled();
     expect(lockedLessonButton).toBeEnabled();
   });
