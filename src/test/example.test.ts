@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
@@ -43,11 +44,15 @@ vi.mock("canvas-confetti", () => ({
 }));
 
 vi.mock("react-youtube", () => ({
-  default: ({ onEnd, title }: { onEnd?: () => void; title?: string }) => (
-    <button type="button" onClick={() => onEnd?.()}>
-      {title ?? "Lesson video"}
-    </button>
-  ),
+  default: ({ onEnd, title }: { onEnd?: () => void; title?: string }) =>
+    createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => onEnd?.(),
+      },
+      title ?? "Lesson video",
+    ),
 }));
 
 vi.mock("firebase/app", () => ({
@@ -135,7 +140,7 @@ describe("Gondwana learning platform", () => {
   });
 
   it("creates a Firestore user document, unlocks the next lesson on video end, and signs out", async () => {
-    render(<App />);
+    render(App());
 
     fireEvent.click(await screen.findByRole("button", { name: /sign in with google/i }));
 
