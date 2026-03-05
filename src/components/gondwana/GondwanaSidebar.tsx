@@ -31,12 +31,13 @@ export function GondwanaSidebar({
   activeLessonId,
   progressPercentage,
   profileName,
+  isAdmin,
   isUnlocked,
   onLessonSelect,
   onSignOut,
 }: GondwanaSidebarProps) {
   return (
-    <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
+    <aside className="gondwana-card flex flex-col p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="module-chip">Modules</p>
