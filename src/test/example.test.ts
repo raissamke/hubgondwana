@@ -40,6 +40,7 @@ const buildSnapshot = (id: string) => ({
 
 const emitSnapshot = (id: string) => {
   documentListeners.get(id)?.(buildSnapshot(id));
+  collectionListeners.forEach((listener) => listener());
 };
 
 vi.mock("canvas-confetti", () => ({
