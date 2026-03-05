@@ -179,7 +179,11 @@ describe("Gondwana learning platform", () => {
     fireEvent.click(await screen.findByRole("button", { name: /sign in with google/i }));
 
     await waitFor(() => {
-      expect(userDocuments.get("user-1")).toEqual({ completedLessons: [] });
+      expect(userDocuments.get("user-1")).toEqual({
+        completedLessons: [],
+        displayName: "Test User",
+        email: "test@gondwana.com",
+      });
     });
 
     const upcomingLessonButton = await screen.findByRole("button", {
