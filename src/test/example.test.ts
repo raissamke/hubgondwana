@@ -31,6 +31,7 @@ let authListener: ((user: MockUser | null) => void) | undefined;
 let currentUser: MockUser | null = null;
 const userDocuments = new Map<string, MockUserDocument>();
 const documentListeners = new Map<string, (snapshot: { exists: () => boolean; data: () => MockUserDocument | undefined; }) => void>();
+const collectionListeners = new Set<() => void>();
 
 const buildSnapshot = (id: string) => ({
   exists: () => userDocuments.has(id),
