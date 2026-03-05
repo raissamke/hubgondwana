@@ -102,19 +102,47 @@ vi.mock("firebase/auth", () => {
 
 vi.mock("firebase/firestore", () => ({
   getFirestore: vi.fn(() => ({ db: true })),
+  collection: vi.fn((_db, name: string) => ({ name })),
   doc: vi.fn((_db, collection: string, id: string): MockDocumentReference => ({ collection, id })),
-  onSnapshot: vi.fn((reference: MockDocumentReference, callback: (snapshot: ReturnType<typeof buildSnapshot>) => void) => {
-    documentListeners.set(reference.id, callback);
+  onSnapshot: vi.fn((reference: MockDocumentReference | { name: string }, callback: (snapshot: ReturnType<typeof buildSnapshot> | { docs: Array<{ id: string; data: () => MockUserDocument; }>; }) => void) => {
+    if ("name" in reference) {
+      const emitCollection = () => {
+        callback({
+          docs: Array.from(userDocuments.entries()).map(([id, value]) => ({
+            id,
+            data: () => value,
+          })),
+        });
+      };
+
+      collectionListeners.add(emitCollection);
+      emitCollection();
+
+      return vi.fn(() => {
+        collectionListeners.delete(emitCollection);
+      });
+    }
+
+    documentListeners.set(reference.id, callback as (snapshot: ReturnType<typeof buildSnapshot>) => void);
     callback(buildSnapshot(reference.id));
 
     return vi.fn(() => {
       documentListeners.delete(reference.id);
     });
   }),
-  setDoc: vi.fn(async (reference: MockDocumentReference, value: MockUserDocument) => {
-    userDocuments.set(reference.id, {
-      completedLessons: value.completedLessons,
-    });
+  setDoc: vi.fn(async (reference: MockDocumentReference, value: MockUserDocument, options?: { merge?: boolean }) => {
+    const currentDocument = userDocuments.get(reference.id) ?? { completedLessons: [] };
+    userDocuments.set(reference.id, options?.merge
+      ? {
+          ...currentDocument,
+          ...value,
+          completedLessons: value.completedLessons ?? currentDocument.completedLessons,
+        }
+      : {
+          completedLessons: value.completedLessons,
+          displayName: value.displayName ?? null,
+          email: value.email ?? null,
+        });
     emitSnapshot(reference.id);
   }),
   updateDoc: vi.fn(async (reference: MockDocumentReference, value: { completedLessons: ArrayUnionOperation }) => {
@@ -125,6 +153,7 @@ vi.mock("firebase/firestore", () => ({
     ]));
 
     userDocuments.set(reference.id, {
+      ...currentDocument,
       completedLessons: nextCompletedLessons,
     });
     emitSnapshot(reference.id);
