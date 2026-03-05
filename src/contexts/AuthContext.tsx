@@ -87,8 +87,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onSnapshot(
       userDocumentReference,
       (snapshot) => {
+        const nextIdentity = {
+          displayName: user.displayName,
+          email: user.email,
+        };
+
         if (!snapshot.exists()) {
-          void setDoc(userDocumentReference, { completedLessons: [] }).catch(() => {
+          void setDoc(userDocumentReference, {
+            ...nextIdentity,
+            completedLessons: [],
+          }).catch(() => {
             setCompletedLessons([]);
             setIsProfileLoading(false);
           });
@@ -96,7 +104,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const data = snapshot.data() as UserDocument;
-        setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
+        const nextCompletedLessons = normalizeCompletedLessons(data.completedLessons);
+        const shouldSyncIdentity =
+          data.displayName !== user.displayName ||
+          data.email !== user.email ||
+          !Array.isArray(data.completedLessons);
+
+        if (shouldSyncIdentity) {
+          void setDoc(
+            userDocumentReference,
+            {
+              ...nextIdentity,
+              completedLessons: nextCompletedLessons,
+            },
+            { merge: true },
+          ).catch(() => undefined);
+        }
+
+        setCompletedLessons(nextCompletedLessons);
         setIsProfileLoading(false);
       },
       () => {
