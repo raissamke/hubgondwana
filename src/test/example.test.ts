@@ -13,8 +13,6 @@ type MockUser = {
 
 type MockUserDocument = {
   completedLessons: string[];
-  displayName?: string | null;
-  email?: string | null;
 };
 
 type MockDocumentReference = {
@@ -31,7 +29,6 @@ let authListener: ((user: MockUser | null) => void) | undefined;
 let currentUser: MockUser | null = null;
 const userDocuments = new Map<string, MockUserDocument>();
 const documentListeners = new Map<string, (snapshot: { exists: () => boolean; data: () => MockUserDocument | undefined; }) => void>();
-const collectionListeners = new Set<() => void>();
 
 const buildSnapshot = (id: string) => ({
   exists: () => userDocuments.has(id),
@@ -40,7 +37,6 @@ const buildSnapshot = (id: string) => ({
 
 const emitSnapshot = (id: string) => {
   documentListeners.get(id)?.(buildSnapshot(id));
-  collectionListeners.forEach((listener) => listener());
 };
 
 vi.mock("canvas-confetti", () => ({
@@ -102,47 +98,19 @@ vi.mock("firebase/auth", () => {
 
 vi.mock("firebase/firestore", () => ({
   getFirestore: vi.fn(() => ({ db: true })),
-  collection: vi.fn((_db, name: string) => ({ name })),
   doc: vi.fn((_db, collection: string, id: string): MockDocumentReference => ({ collection, id })),
-  onSnapshot: vi.fn((reference: MockDocumentReference | { name: string }, callback: (snapshot: ReturnType<typeof buildSnapshot> | { docs: Array<{ id: string; data: () => MockUserDocument; }>; }) => void) => {
-    if ("name" in reference) {
-      const emitCollection = () => {
-        callback({
-          docs: Array.from(userDocuments.entries()).map(([id, value]) => ({
-            id,
-            data: () => value,
-          })),
-        });
-      };
-
-      collectionListeners.add(emitCollection);
-      emitCollection();
-
-      return vi.fn(() => {
-        collectionListeners.delete(emitCollection);
-      });
-    }
-
-    documentListeners.set(reference.id, callback as (snapshot: ReturnType<typeof buildSnapshot>) => void);
+  onSnapshot: vi.fn((reference: MockDocumentReference, callback: (snapshot: ReturnType<typeof buildSnapshot>) => void) => {
+    documentListeners.set(reference.id, callback);
     callback(buildSnapshot(reference.id));
 
     return vi.fn(() => {
       documentListeners.delete(reference.id);
     });
   }),
-  setDoc: vi.fn(async (reference: MockDocumentReference, value: MockUserDocument, options?: { merge?: boolean }) => {
-    const currentDocument = userDocuments.get(reference.id) ?? { completedLessons: [] };
-    userDocuments.set(reference.id, options?.merge
-      ? {
-          ...currentDocument,
-          ...value,
-          completedLessons: value.completedLessons ?? currentDocument.completedLessons,
-        }
-      : {
-          completedLessons: value.completedLessons,
-          displayName: value.displayName ?? null,
-          email: value.email ?? null,
-        });
+  setDoc: vi.fn(async (reference: MockDocumentReference, value: MockUserDocument) => {
+    userDocuments.set(reference.id, {
+      completedLessons: value.completedLessons,
+    });
     emitSnapshot(reference.id);
   }),
   updateDoc: vi.fn(async (reference: MockDocumentReference, value: { completedLessons: ArrayUnionOperation }) => {
@@ -153,7 +121,6 @@ vi.mock("firebase/firestore", () => ({
     ]));
 
     userDocuments.set(reference.id, {
-      ...currentDocument,
       completedLessons: nextCompletedLessons,
     });
     emitSnapshot(reference.id);
@@ -170,7 +137,6 @@ describe("Gondwana learning platform", () => {
     authListener = undefined;
     userDocuments.clear();
     documentListeners.clear();
-    collectionListeners.clear();
   });
 
   it("creates a Firestore user document, unlocks the next lesson on video end, and signs out", async () => {
@@ -179,11 +145,7 @@ describe("Gondwana learning platform", () => {
     fireEvent.click(await screen.findByRole("button", { name: /sign in with google/i }));
 
     await waitFor(() => {
-      expect(userDocuments.get("user-1")).toEqual({
-        completedLessons: [],
-        displayName: "Test User",
-        email: "test@gondwana.com",
-      });
+      expect(userDocuments.get("user-1")).toEqual({ completedLessons: [] });
     });
 
     const upcomingLessonButton = await screen.findByRole("button", {
@@ -199,8 +161,6 @@ describe("Gondwana learning platform", () => {
     await waitFor(() => {
       expect(userDocuments.get("user-1")).toEqual({
         completedLessons: ["gondwana-vision"],
-        displayName: "Test User",
-        email: "test@gondwana.com",
       });
     });
 
