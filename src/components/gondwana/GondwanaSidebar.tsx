@@ -18,6 +18,7 @@ type GondwanaSidebarProps = {
   activeLessonId: string;
   progressPercentage: number;
   profileName: string;
+  isAdmin: boolean;
   isUnlocked: (lessonIndex: number) => boolean;
   onLessonSelect: (lessonId: string, lessonIndex: number) => void;
   onSignOut: () => void;
