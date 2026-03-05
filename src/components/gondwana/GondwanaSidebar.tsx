@@ -3,7 +3,9 @@ import {
   LockKeyhole,
   LogOut,
   PlayCircle,
+  Shield,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
@@ -16,6 +18,7 @@ type GondwanaSidebarProps = {
   activeLessonId: string;
   progressPercentage: number;
   profileName: string;
+  isAdmin: boolean;
   isUnlocked: (lessonIndex: number) => boolean;
   onLessonSelect: (lessonId: string, lessonIndex: number) => void;
   onSignOut: () => void;
@@ -28,12 +31,13 @@ export function GondwanaSidebar({
   activeLessonId,
   progressPercentage,
   profileName,
+  isAdmin,
   isUnlocked,
   onLessonSelect,
   onSignOut,
 }: GondwanaSidebarProps) {
   return (
-    <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
+    <aside className="gondwana-card flex flex-col p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="module-chip">Modules</p>
@@ -56,7 +60,7 @@ export function GondwanaSidebar({
         </Button>
       </div>
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-6 flex-1 space-y-5">
         {modules.map((module) => (
           <div key={module.id} className="gondwana-card p-3">
             <div className="px-1 pb-3">
@@ -107,6 +111,15 @@ export function GondwanaSidebar({
           </div>
         ))}
       </div>
+
+      {isAdmin ? (
+        <Button asChild className="mt-4 w-full" size="lg" variant="outline">
+          <Link to="/admin">
+            <Shield className="h-4 w-4" />
+            Painel Admin
+          </Link>
+        </Button>
+      ) : null}
     </aside>
   );
 }

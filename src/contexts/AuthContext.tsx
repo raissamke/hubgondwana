@@ -21,6 +21,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
+import { isAdminEmail } from "@/lib/admin";
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 
 type AuthProfile = {
@@ -34,6 +35,7 @@ type AuthContextValue = {
   user: User | null;
   profile: AuthProfile | null;
   completedLessons: string[];
+  isAdmin: boolean;
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -42,6 +44,8 @@ type AuthContextValue = {
 
 type UserDocument = {
   completedLessons?: unknown;
+  displayName?: unknown;
+  email?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -83,8 +87,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onSnapshot(
       userDocumentReference,
       (snapshot) => {
+        const nextIdentity = {
+          displayName: user.displayName,
+          email: user.email,
+        };
+
         if (!snapshot.exists()) {
-          void setDoc(userDocumentReference, { completedLessons: [] }).catch(() => {
+          void setDoc(userDocumentReference, {
+            ...nextIdentity,
+            completedLessons: [],
+          }).catch(() => {
             setCompletedLessons([]);
             setIsProfileLoading(false);
           });
@@ -92,7 +104,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const data = snapshot.data() as UserDocument;
-        setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
+        const nextCompletedLessons = normalizeCompletedLessons(data.completedLessons);
+        const shouldSyncIdentity =
+          data.displayName !== user.displayName ||
+          data.email !== user.email ||
+          !Array.isArray(data.completedLessons);
+
+        if (shouldSyncIdentity) {
+          void setDoc(
+            userDocumentReference,
+            {
+              ...nextIdentity,
+              completedLessons: nextCompletedLessons,
+            },
+            { merge: true },
+          ).catch(() => undefined);
+        }
+
+        setCompletedLessons(nextCompletedLessons);
         setIsProfileLoading(false);
       },
       () => {
@@ -133,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       : null,
     completedLessons,
+    isAdmin: isAdminEmail(user?.email),
     isLoading,
     signInWithGoogle,
     signOutUser,

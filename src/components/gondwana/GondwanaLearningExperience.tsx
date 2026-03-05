@@ -47,7 +47,7 @@ const triggerCelebration = () => {
 };
 
 export function GondwanaLearningExperience() {
-  const { completeLesson, completedLessons, profile, signOutUser } = useAuth();
+  const { completeLesson, completedLessons, isAdmin, profile, signOutUser } = useAuth();
   const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
   const [isCompletingLesson, setIsCompletingLesson] = useState(false);
 
@@ -131,6 +131,7 @@ export function GondwanaLearningExperience() {
             <GondwanaSidebar
               activeLessonId={activeLessonId}
               completedLessonSet={completedLessonSet}
+              isAdmin={isAdmin}
               isUnlocked={isUnlocked}
               lessonsById={lessonsById}
               modules={modules}
