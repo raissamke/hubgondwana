@@ -199,6 +199,8 @@ describe("Gondwana learning platform", () => {
     await waitFor(() => {
       expect(userDocuments.get("user-1")).toEqual({
         completedLessons: ["gondwana-vision"],
+        displayName: "Test User",
+        email: "test@gondwana.com",
       });
     });
 
