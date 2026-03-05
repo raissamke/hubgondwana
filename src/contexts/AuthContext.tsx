@@ -162,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       : null,
     completedLessons,
+    isAdmin: isAdminEmail(user?.email),
     isLoading,
     signInWithGoogle,
     signOutUser,

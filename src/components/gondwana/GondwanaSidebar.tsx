@@ -60,7 +60,7 @@ export function GondwanaSidebar({
         </Button>
       </div>
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-6 flex-1 space-y-5">
         {modules.map((module) => (
           <div key={module.id} className="gondwana-card p-3">
             <div className="px-1 pb-3">
@@ -111,6 +111,15 @@ export function GondwanaSidebar({
           </div>
         ))}
       </div>
+
+      {isAdmin ? (
+        <Button asChild className="mt-4 w-full" size="lg" variant="outline">
+          <Link to="/admin">
+            <Shield className="h-4 w-4" />
+            Painel Admin
+          </Link>
+        </Button>
+      ) : null}
     </aside>
   );
 }

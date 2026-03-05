@@ -131,6 +131,7 @@ export function GondwanaLearningExperience() {
             <GondwanaSidebar
               activeLessonId={activeLessonId}
               completedLessonSet={completedLessonSet}
+              isAdmin={isAdmin}
               isUnlocked={isUnlocked}
               lessonsById={lessonsById}
               modules={modules}

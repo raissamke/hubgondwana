@@ -24,6 +24,9 @@ const App = () => (
           <Route element={<ProtectedRoute />}>
             <Route path="/platform" element={<Platform />} />
           </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<Admin />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

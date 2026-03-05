@@ -170,6 +170,7 @@ describe("Gondwana learning platform", () => {
     authListener = undefined;
     userDocuments.clear();
     documentListeners.clear();
+    collectionListeners.clear();
   });
 
   it("creates a Firestore user document, unlocks the next lesson on video end, and signs out", async () => {
