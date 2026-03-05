@@ -1,10 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
-
-let authListener: ((user: MockUser | null) => void) | undefined;
-let currentUser: MockUser | null = null;
 
 type MockUser = {
   uid: string;
@@ -13,8 +11,48 @@ type MockUser = {
   photoURL: string | null;
 };
 
+type MockUserDocument = {
+  completedLessons: string[];
+};
+
+type MockDocumentReference = {
+  collection: string;
+  id: string;
+};
+
+type ArrayUnionOperation = {
+  __op: "arrayUnion";
+  values: string[];
+};
+
+let authListener: ((user: MockUser | null) => void) | undefined;
+let currentUser: MockUser | null = null;
+const userDocuments = new Map<string, MockUserDocument>();
+const documentListeners = new Map<string, (snapshot: { exists: () => boolean; data: () => MockUserDocument | undefined; }) => void>();
+
+const buildSnapshot = (id: string) => ({
+  exists: () => userDocuments.has(id),
+  data: () => userDocuments.get(id),
+});
+
+const emitSnapshot = (id: string) => {
+  documentListeners.get(id)?.(buildSnapshot(id));
+};
+
 vi.mock("canvas-confetti", () => ({
   default: vi.fn(),
+}));
+
+vi.mock("react-youtube", () => ({
+  default: ({ onEnd, title }: { onEnd?: () => void; title?: string }) =>
+    createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => onEnd?.(),
+      },
+      title ?? "Lesson video",
+    ),
 }));
 
 vi.mock("firebase/app", () => ({
@@ -58,16 +96,57 @@ vi.mock("firebase/auth", () => {
   };
 });
 
+vi.mock("firebase/firestore", () => ({
+  getFirestore: vi.fn(() => ({ db: true })),
+  doc: vi.fn((_db, collection: string, id: string): MockDocumentReference => ({ collection, id })),
+  onSnapshot: vi.fn((reference: MockDocumentReference, callback: (snapshot: ReturnType<typeof buildSnapshot>) => void) => {
+    documentListeners.set(reference.id, callback);
+    callback(buildSnapshot(reference.id));
+
+    return vi.fn(() => {
+      documentListeners.delete(reference.id);
+    });
+  }),
+  setDoc: vi.fn(async (reference: MockDocumentReference, value: MockUserDocument) => {
+    userDocuments.set(reference.id, {
+      completedLessons: value.completedLessons,
+    });
+    emitSnapshot(reference.id);
+  }),
+  updateDoc: vi.fn(async (reference: MockDocumentReference, value: { completedLessons: ArrayUnionOperation }) => {
+    const currentDocument = userDocuments.get(reference.id) ?? { completedLessons: [] };
+    const nextCompletedLessons = Array.from(new Set([
+      ...currentDocument.completedLessons,
+      ...value.completedLessons.values,
+    ]));
+
+    userDocuments.set(reference.id, {
+      completedLessons: nextCompletedLessons,
+    });
+    emitSnapshot(reference.id);
+  }),
+  arrayUnion: vi.fn((...values: string[]): ArrayUnionOperation => ({
+    __op: "arrayUnion",
+    values,
+  })),
+}));
+
 describe("Gondwana learning platform", () => {
   beforeEach(() => {
     currentUser = null;
     authListener = undefined;
+    userDocuments.clear();
+    documentListeners.clear();
   });
 
-  it("logs in, unlocks the next lesson, and signs out", async () => {
+  it("creates a Firestore user document, unlocks the next lesson on video end, and signs out", async () => {
     render(App());
 
     fireEvent.click(await screen.findByRole("button", { name: /sign in with google/i }));
+
+    await waitFor(() => {
+      expect(userDocuments.get("user-1")).toEqual({ completedLessons: [] });
+    });
 
     const upcomingLessonButton = await screen.findByRole("button", {
       name: /narrativa e proposta de valor/i,
@@ -77,9 +156,15 @@ describe("Gondwana learning platform", () => {
     expect(upcomingLessonButton).toBeDisabled();
     expect(futureLessonButton).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /simulate video end/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /lesson video:/i }));
 
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent(/parabéns, nova fase liberada!/i);
+    await waitFor(() => {
+      expect(userDocuments.get("user-1")).toEqual({
+        completedLessons: ["gondwana-vision"],
+      });
+    });
+
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(/parabéns, você concluiu essa fase!/i);
     expect(screen.getByRole("button", { name: /next video/i })).toBeEnabled();
     expect(upcomingLessonButton).toBeEnabled();
     expect(futureLessonButton).toBeDisabled();

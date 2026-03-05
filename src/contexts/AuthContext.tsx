@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -12,8 +13,15 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
+import {
+  arrayUnion,
+  doc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 
-import { firebaseAuth, googleProvider } from "@/lib/firebase";
+import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 
 type AuthProfile = {
   id: string;
@@ -25,25 +33,94 @@ type AuthProfile = {
 type AuthContextValue = {
   user: User | null;
   profile: AuthProfile | null;
+  completedLessons: string[];
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
+  completeLesson: (lessonId: string) => Promise<void>;
+};
+
+type UserDocument = {
+  completedLessons?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const getUserDocumentReference = (userId: string) => doc(firebaseDb, "users", userId);
+
+const normalizeCompletedLessons = (value: unknown) =>
+  Array.isArray(value)
+    ? value.filter((lessonId): lessonId is string => typeof lessonId === "string")
+    : [];
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [completedLessons, setCompletedLessons] = useState<string[]>([]);
+  const [isAuthResolved, setIsAuthResolved] = useState(false);
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
       setUser(currentUser);
-      setIsLoading(false);
+      setIsAuthResolved(true);
     });
 
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!isAuthResolved) return;
+
+    if (!user) {
+      setCompletedLessons([]);
+      setIsProfileLoading(false);
+      return;
+    }
+
+    setIsProfileLoading(true);
+
+    const userDocumentReference = getUserDocumentReference(user.uid);
+    const unsubscribe = onSnapshot(
+      userDocumentReference,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          void setDoc(userDocumentReference, { completedLessons: [] }).catch(() => {
+            setCompletedLessons([]);
+            setIsProfileLoading(false);
+          });
+          return;
+        }
+
+        const data = snapshot.data() as UserDocument;
+        setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
+        setIsProfileLoading(false);
+      },
+      () => {
+        setCompletedLessons([]);
+        setIsProfileLoading(false);
+      },
+    );
+
+    return unsubscribe;
+  }, [isAuthResolved, user]);
+
+  const signInWithGoogle = useCallback(async () => {
+    await signInWithPopup(firebaseAuth, googleProvider);
+  }, []);
+
+  const signOutUser = useCallback(async () => {
+    await signOut(firebaseAuth);
+  }, []);
+
+  const completeLesson = useCallback(async (lessonId: string) => {
+    if (!user) return;
+
+    await updateDoc(getUserDocumentReference(user.uid), {
+      completedLessons: arrayUnion(lessonId),
+    });
+  }, [user]);
+
+  const isLoading = !isAuthResolved || isProfileLoading;
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -55,14 +132,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           avatarUrl: user.photoURL,
         }
       : null,
+    completedLessons,
     isLoading,
-    signInWithGoogle: async () => {
-      await signInWithPopup(firebaseAuth, googleProvider);
-    },
-    signOutUser: async () => {
-      await signOut(firebaseAuth);
-    },
-  }), [isLoading, user]);
+    signInWithGoogle,
+    signOutUser,
+    completeLesson,
+  }), [completeLesson, completedLessons, isLoading, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

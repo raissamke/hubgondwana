@@ -1,0 +1,80 @@
+import { BookOpen, LoaderCircle, PlayCircle } from "lucide-react";
+import YouTube from "react-youtube";
+
+import type { FlattenedLesson } from "./gondwana-data";
+
+type GondwanaVideoPlayerProps = {
+  activeLesson: FlattenedLesson;
+  hasCompletedActiveLesson: boolean;
+  isCompletingLesson: boolean;
+  onLessonEnd: () => void;
+};
+
+const youtubePlayerOptions = {
+  width: "100%",
+  height: "100%",
+  playerVars: {
+    rel: 0,
+    playsinline: 1,
+    modestbranding: 1,
+  },
+};
+
+export function GondwanaVideoPlayer({
+  activeLesson,
+  hasCompletedActiveLesson,
+  isCompletingLesson,
+  onLessonEnd,
+}: GondwanaVideoPlayerProps) {
+  return (
+    <section className="gondwana-video aspect-video bg-panel p-4 sm:p-5">
+      <div className="relative z-10 flex h-full flex-col rounded-[calc(var(--radius)+0.1rem)] border border-border/60 bg-background/15 p-4 sm:p-5">
+        <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
+          <div className="module-chip">
+            <BookOpen className="h-3.5 w-3.5" />
+            Lesson player
+          </div>
+          <span>{activeLesson.duration}</span>
+        </div>
+
+        <div className="flex-1 overflow-hidden rounded-[calc(var(--radius)+0.05rem)] border border-border/60 bg-background/30 shadow-soft">
+          <div className="aspect-video w-full">
+            <YouTube
+              className="h-full w-full"
+              iframeClassName="h-full w-full"
+              key={activeLesson.id}
+              onEnd={onLessonEnd}
+              opts={youtubePlayerOptions}
+              title={`Lesson video: ${activeLesson.title}`}
+              videoId="jNQXAC9IVRw"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            Playback must reach the end to unlock the next lesson and save your progress.
+          </p>
+          <div className="module-chip w-fit">
+            {isCompletingLesson ? (
+              <>
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                Saving progress
+              </>
+            ) : hasCompletedActiveLesson ? (
+              <>
+                <PlayCircle className="h-3.5 w-3.5" />
+                Lesson completed
+              </>
+            ) : (
+              <>
+                <PlayCircle className="h-3.5 w-3.5" />
+                Unlock on video end
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
