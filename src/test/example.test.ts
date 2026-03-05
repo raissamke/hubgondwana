@@ -13,6 +13,8 @@ type MockUser = {
 
 type MockUserDocument = {
   completedLessons: string[];
+  displayName?: string | null;
+  email?: string | null;
 };
 
 type MockDocumentReference = {

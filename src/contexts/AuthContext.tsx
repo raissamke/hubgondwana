@@ -21,6 +21,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
+import { isAdminEmail } from "@/lib/admin";
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 
 type AuthProfile = {
