@@ -1,9 +1,9 @@
-import { Sparkles } from "lucide-react";
 import { Navigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import gondwanaIcon from "@/assets/gondwana-icon.png";
 
 const Login = () => {
   const { isLoading, signInWithGoogle, user } = useAuth();
@@ -27,8 +27,8 @@ const Login = () => {
     <div className="gondwana-app min-h-screen">
       <main className="container flex min-h-screen items-center justify-center py-8">
         <section className="gondwana-shell mx-auto w-full max-w-2xl px-6 py-10 text-center sm:px-10 sm:py-14">
-          <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 text-foreground shadow-glow">
-            <Sparkles className="h-8 w-8" />
+          <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 shadow-glow overflow-hidden">
+            <img src={gondwanaIcon} alt="Gondwana" className="h-10 w-10 object-contain" />
           </div>
           <p className="module-chip mt-6">Internal learning platform</p>
           <h1 className="mt-6 font-display text-4xl leading-tight sm:text-5xl">
