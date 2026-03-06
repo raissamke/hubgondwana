@@ -3,7 +3,9 @@ import {
   LockKeyhole,
   LogOut,
   PlayCircle,
+  ShieldCheck,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
@@ -16,10 +18,13 @@ type GondwanaSidebarProps = {
   activeLessonId: string;
   progressPercentage: number;
   profileName: string;
+  profileEmail: string | null;
   isUnlocked: (lessonIndex: number) => boolean;
   onLessonSelect: (lessonId: string, lessonIndex: number) => void;
   onSignOut: () => void;
 };
+
+const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
 
 export function GondwanaSidebar({
   modules,
@@ -28,10 +33,12 @@ export function GondwanaSidebar({
   activeLessonId,
   progressPercentage,
   profileName,
+  profileEmail,
   isUnlocked,
   onLessonSelect,
   onSignOut,
 }: GondwanaSidebarProps) {
+  const isAdmin = profileEmail === ADMIN_EMAIL;
   return (
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
@@ -55,6 +62,16 @@ export function GondwanaSidebar({
           Sign out
         </Button>
       </div>
+
+      {isAdmin && (
+        <Link
+          to="/admin"
+          className="mt-4 flex items-center gap-2 rounded-2xl border border-border/70 bg-accent/60 px-3 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          Painel Admin
+        </Link>
+      )}
 
       <div className="mt-6 space-y-5">
         {modules.map((module) => (

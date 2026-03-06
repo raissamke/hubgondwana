@@ -84,7 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       userDocumentReference,
       (snapshot) => {
         if (!snapshot.exists()) {
-          void setDoc(userDocumentReference, { completedLessons: [] }).catch(() => {
+          void setDoc(userDocumentReference, {
+            completedLessons: [],
+            name: user.displayName ?? null,
+            email: user.email ?? null,
+          }).catch(() => {
             setCompletedLessons([]);
             setIsProfileLoading(false);
           });

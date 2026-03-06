@@ -137,6 +137,7 @@ export function GondwanaLearningExperience() {
               onLessonSelect={handleLessonSelect}
               onSignOut={handleSignOut}
               profileName={profileName}
+              profileEmail={profile?.email ?? null}
               progressPercentage={progressPercentage}
             />
 
