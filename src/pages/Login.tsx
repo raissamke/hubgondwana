@@ -1,9 +1,9 @@
-import { Sparkles } from "lucide-react";
 import { Navigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import gondwanaIcon from "@/assets/gondwana-icon.png";
 
 const Login = () => {
   const { isLoading, signInWithGoogle, user } = useAuth();
