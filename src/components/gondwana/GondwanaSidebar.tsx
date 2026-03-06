@@ -24,6 +24,8 @@ type GondwanaSidebarProps = {
   onSignOut: () => void;
 };
 
+const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
+
 export function GondwanaSidebar({
   modules,
   lessonsById,
@@ -31,10 +33,12 @@ export function GondwanaSidebar({
   activeLessonId,
   progressPercentage,
   profileName,
+  profileEmail,
   isUnlocked,
   onLessonSelect,
   onSignOut,
 }: GondwanaSidebarProps) {
+  const isAdmin = profileEmail === ADMIN_EMAIL;
   return (
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
