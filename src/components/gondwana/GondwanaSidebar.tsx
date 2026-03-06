@@ -63,6 +63,16 @@ export function GondwanaSidebar({
         </Button>
       </div>
 
+      {isAdmin && (
+        <Link
+          to="/admin"
+          className="mt-4 flex items-center gap-2 rounded-2xl border border-border/70 bg-accent/60 px-3 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          Painel Admin
+        </Link>
+      )}
+
       <div className="mt-6 space-y-5">
         {modules.map((module) => (
           <div key={module.id} className="gondwana-card p-3">
