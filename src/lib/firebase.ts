@@ -20,6 +20,7 @@ export const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
   prompt: "select_account",
+  login_hint: "marketing@gondwanabrasil.com.br",
 });
 
 if (typeof window !== "undefined") {
