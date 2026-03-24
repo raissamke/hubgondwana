@@ -162,7 +162,7 @@ export function GondwanaLearningExperience() {
                     <div className="progress-bar" style={{ width: `${progressPercentage}%` }} />
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Finish the full video to unlock the next phase of the trail.
+                    Assista ao vídeo completo para desbloquear a próxima fase da trilha.
                   </p>
                 </div>
               </header>
