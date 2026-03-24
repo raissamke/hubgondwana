@@ -88,7 +88,7 @@ export default function Admin() {
               <Users className="h-5 w-5 text-foreground" />
             </span>
             <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Total Users</p>
+              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Total de Usuários</p>
               <p className="font-display text-2xl">{users.length}</p>
             </div>
           </div>
