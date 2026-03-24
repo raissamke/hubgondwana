@@ -43,8 +43,8 @@ export function GondwanaSidebar({
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-6 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="module-chip">Modules</p>
-          <h2 className="mt-4 font-display text-2xl">Your trail map</h2>
+          <p className="module-chip">Módulos</p>
+          <h2 className="mt-4 font-display text-2xl">Seu mapa da trilha</h2>
         </div>
         <div className="rounded-2xl border border-border/70 bg-accent/60 px-3 py-2 text-right">
           <div className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Progress</div>
