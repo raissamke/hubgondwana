@@ -117,8 +117,8 @@ export function GondwanaLearningExperience() {
       await signOutUser();
     } catch {
       toast({
-        title: "Sign out failed",
-        description: "Please try again.",
+        title: "Falha ao sair",
+        description: "Tente novamente.",
       });
     }
   };
