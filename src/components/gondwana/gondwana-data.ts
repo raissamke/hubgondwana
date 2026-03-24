@@ -53,7 +53,7 @@ export const modules: Module[] = [
         id: "tools-stack",
         title: "Ferramentas Essenciais",
         description:
-          "Map the internal toolkit, discover the ideal flow for each activity, and practice the fastest path for execution with confidence.",
+          "Mapeie o kit de ferramentas interno, descubra o fluxo ideal para cada atividade e pratique o caminho mais rápido para execução com confiança.",
         material: "ferramentas-essenciais.pdf",
         duration: "10:47",
       },
