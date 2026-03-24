@@ -46,8 +46,8 @@ export const modules: Module[] = [
   },
   {
     id: "tools",
-    title: "Tools Module",
-    summary: "Rituals, tooling, and operational fluency for daily execution.",
+    title: "Módulo Ferramentas",
+    summary: "Rituais, ferramentas e fluência operacional para execução diária.",
     lessons: [
       {
         id: "tools-stack",
