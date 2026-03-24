@@ -47,7 +47,7 @@ const Login = () => {
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-panel text-sm font-display">
               G
             </span>
-            <span>{isLoading ? "Loading session..." : "Sign in with Google"}</span>
+            <span>{isLoading ? "Carregando sessão..." : "Entrar com Google"}</span>
           </Button>
         </section>
       </main>
