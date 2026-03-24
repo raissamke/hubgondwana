@@ -69,8 +69,8 @@ export const modules: Module[] = [
   },
   {
     id: "sales",
-    title: "Sales Module",
-    summary: "Commercial cadence, objection handling, and closing confidence.",
+    title: "Módulo Vendas",
+    summary: "Cadência comercial, tratamento de objeções e confiança no fechamento.",
     lessons: [
       {
         id: "sales-discovery",
