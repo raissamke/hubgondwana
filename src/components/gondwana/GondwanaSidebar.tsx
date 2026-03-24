@@ -47,7 +47,7 @@ export function GondwanaSidebar({
           <h2 className="mt-4 font-display text-2xl">Seu mapa da trilha</h2>
         </div>
         <div className="rounded-2xl border border-border/70 bg-accent/60 px-3 py-2 text-right">
-          <div className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Progress</div>
+          <div className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Progresso</div>
           <div className="font-display text-lg">{progressPercentage}%</div>
         </div>
       </div>
