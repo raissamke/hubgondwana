@@ -35,7 +35,7 @@ const Login = () => {
             Trilha de Aprendizagem Gondwana
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-            A modern, gamified journey for internal onboarding, tools mastery, and sales confidence.
+            Uma jornada moderna e gamificada para onboarding interno, domínio de ferramentas e confiança em vendas.
           </p>
           <Button
             className="mt-10 w-full"
