@@ -184,7 +184,7 @@ export function GondwanaLearningExperience() {
                   </div>
                   <Button size="lg" type="button" variant="outline">
                     <Download className="h-4 w-4" />
-                    Download PDF
+                    Baixar PDF
                   </Button>
                 </div>
               </section>
