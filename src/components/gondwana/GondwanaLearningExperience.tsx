@@ -191,9 +191,9 @@ export function GondwanaLearningExperience() {
 
               <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="gondwana-card p-5 sm:p-6">
-                  <h2 className="font-display text-2xl">Progression rules</h2>
+                  <h2 className="font-display text-2xl">Regras de progressão</h2>
                   <p className="mt-2 text-muted-foreground">
-                    Only the video end event saves the current lesson in Firestore and unlocks the next step.
+                    Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo.
                   </p>
                   <div className="mt-4 module-chip">
                     {isCompletingLesson
