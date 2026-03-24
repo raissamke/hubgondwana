@@ -23,8 +23,8 @@ export type FlattenedLesson = Lesson & {
 export const modules: Module[] = [
   {
     id: "gondwana",
-    title: "Gondwana Module",
-    summary: "Culture, positioning, and the foundations of the journey.",
+    title: "Módulo Gondwana",
+    summary: "Cultura, posicionamento e os fundamentos da jornada.",
     lessons: [
       {
         id: "gondwana-vision",
