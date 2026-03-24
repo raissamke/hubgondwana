@@ -30,7 +30,7 @@ export const modules: Module[] = [
         id: "gondwana-vision",
         title: "Fundamentos Gondwana",
         description:
-          "Understand the internal learning journey, the purpose of Gondwana, and the behavior expected throughout the platform.",
+          "Entenda a jornada interna de aprendizagem, o propósito da Gondwana e o comportamento esperado ao longo da plataforma.",
         material: "gondwana-fundamentos.pdf",
         duration: "08:32",
       },
