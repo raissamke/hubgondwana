@@ -104,10 +104,10 @@ export default function Admin() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/70 bg-accent/40">
-                    <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
-                    <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
-                    <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Completas</th>
-                    <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
+                     <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Concluídas</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
                   </tr>
                 </thead>
                 <tbody>
