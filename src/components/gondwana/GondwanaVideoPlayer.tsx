@@ -53,7 +53,7 @@ export function GondwanaVideoPlayer({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            Playback must reach the end to unlock the next lesson and save your progress.
+            O vídeo deve ser assistido até o final para desbloquear a próxima aula e salvar seu progresso.
           </p>
           <div className="module-chip w-fit">
             {isCompletingLesson ? (
