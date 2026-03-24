@@ -38,7 +38,7 @@ export const modules: Module[] = [
         id: "gondwana-playbook",
         title: "Narrativa e Proposta de Valor",
         description:
-          "Learn how to present Gondwana with clarity, connect the core narrative to real scenarios, and strengthen the discovery conversation.",
+          "Aprenda a apresentar a Gondwana com clareza, conectar a narrativa central a cenários reais e fortalecer a conversa de descoberta.",
         material: "gondwana-proposta-valor.pdf",
         duration: "12:18",
       },
