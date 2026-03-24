@@ -76,7 +76,7 @@ export const modules: Module[] = [
         id: "sales-discovery",
         title: "Diagnóstico Comercial",
         description:
-          "Use consultative questions, structure a stronger conversation, and surface the pains that move deals forward faster.",
+          "Use perguntas consultivas, estruture uma conversa mais forte e revele as dores que aceleram o fechamento de negócios.",
         material: "diagnostico-comercial.pdf",
         duration: "13:05",
       },
