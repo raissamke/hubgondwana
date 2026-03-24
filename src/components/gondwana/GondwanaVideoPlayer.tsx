@@ -32,7 +32,7 @@ export function GondwanaVideoPlayer({
         <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
           <div className="module-chip">
             <BookOpen className="h-3.5 w-3.5" />
-            Lesson player
+            Player da aula
           </div>
           <span>{activeLesson.duration}</span>
         </div>
