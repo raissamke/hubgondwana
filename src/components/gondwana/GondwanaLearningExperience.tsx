@@ -213,7 +213,7 @@ export function GondwanaLearningExperience() {
                     type="button"
                     variant="next"
                   >
-                    Next Video
+                    Próximo Vídeo
                     <ChevronRight className="h-5 w-5" />
                   </Button>
                 ) : (
