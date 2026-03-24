@@ -54,7 +54,7 @@ export function GondwanaSidebar({
 
       <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background/25 px-3 py-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Signed in</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Conectado</p>
           <p className="truncate text-sm font-medium text-foreground">{profileName}</p>
         </div>
         <Button size="sm" type="button" variant="outline" onClick={onSignOut}>
