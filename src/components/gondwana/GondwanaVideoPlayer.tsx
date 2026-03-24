@@ -59,17 +59,17 @@ export function GondwanaVideoPlayer({
             {isCompletingLesson ? (
               <>
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                Saving progress
+                Salvando progresso
               </>
             ) : hasCompletedActiveLesson ? (
               <>
                 <PlayCircle className="h-3.5 w-3.5" />
-                Lesson completed
+                Aula concluída
               </>
             ) : (
               <>
                 <PlayCircle className="h-3.5 w-3.5" />
-                Unlock on video end
+                Desbloqueie ao final do vídeo
               </>
             )}
           </div>
