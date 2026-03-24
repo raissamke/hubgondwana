@@ -155,8 +155,8 @@ export function GondwanaLearningExperience() {
 
                 <div className="gondwana-card w-full max-w-sm p-4">
                   <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>Journey progress</span>
-                    <span>{completedCount}/{totalLessons} lessons</span>
+                    <span>Progresso da jornada</span>
+                    <span>{completedCount}/{totalLessons} aulas</span>
                   </div>
                   <div className="progress-track mt-3">
                     <div className="progress-bar" style={{ width: `${progressPercentage}%` }} />
