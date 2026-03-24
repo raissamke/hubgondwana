@@ -177,9 +177,9 @@ export function GondwanaLearningExperience() {
               <section className="gondwana-card p-5 sm:p-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <h2 className="font-display text-2xl">Supplementary materials</h2>
+                    <h2 className="font-display text-2xl">Materiais complementares</h2>
                     <p className="mt-2 text-muted-foreground">
-                      Download the support content for <span className="font-semibold text-foreground">{activeLesson.material}</span>.
+                      Baixe o conteúdo de apoio para <span className="font-semibold text-foreground">{activeLesson.material}</span>.
                     </p>
                   </div>
                   <Button size="lg" type="button" variant="outline">
