@@ -197,10 +197,10 @@ export function GondwanaLearningExperience() {
                   </p>
                   <div className="mt-4 module-chip">
                     {isCompletingLesson
-                      ? "Saving progress..."
+                      ? "Salvando progresso..."
                       : hasCompletedActiveLesson
-                        ? "Current lesson completed"
-                        : "Watch until the final second"}
+                        ? "Aula atual concluída"
+                        : "Assista até o último segundo"}
                   </div>
                 </div>
 
