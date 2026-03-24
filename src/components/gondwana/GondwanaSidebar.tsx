@@ -59,7 +59,7 @@ export function GondwanaSidebar({
         </div>
         <Button size="sm" type="button" variant="outline" onClick={onSignOut}>
           <LogOut className="h-4 w-4" />
-          Sign out
+          Sair
         </Button>
       </div>
 

@@ -17,8 +17,8 @@ const Login = () => {
       await signInWithGoogle();
     } catch {
       toast({
-        title: "Google sign-in failed",
-        description: "Please allow the popup and try again.",
+        title: "Falha no login com Google",
+        description: "Permita o popup e tente novamente.",
       });
     }
   };

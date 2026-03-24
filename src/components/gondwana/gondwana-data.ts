@@ -84,7 +84,7 @@ export const modules: Module[] = [
         id: "sales-final",
         title: "Fechamento e Próximos Passos",
         description:
-          "Consolidate the learning path, lead the closing with confidence, and prepare the next stage of the customer journey.",
+          "Consolide a trilha de aprendizagem, conduza o fechamento com confiança e prepare a próxima etapa da jornada do cliente.",
         material: "fechamento-e-proximos-passos.pdf",
         duration: "11:21",
       },

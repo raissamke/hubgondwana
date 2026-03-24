@@ -78,7 +78,7 @@ export default function Admin() {
           </Button>
           <div>
             <h1 className="font-display text-3xl">Painel Admin</h1>
-            <p className="text-sm text-muted-foreground">Acompanhe o progresso do time em tempo real</p>
+            <p className="text-sm text-muted-foreground">Acompanhe o progresso da equipe em tempo real</p>
           </div>
         </div>
 

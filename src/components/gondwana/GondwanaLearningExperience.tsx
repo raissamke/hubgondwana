@@ -63,7 +63,7 @@ export function GondwanaLearningExperience() {
   const hasCompletedActiveLesson = completedLessonSet.has(activeLesson.id);
   const isFinalLesson = activeIndex === totalLessons - 1;
   const progressPercentage = Math.round((completedCount / totalLessons) * 100);
-  const profileName = profile?.name ?? profile?.email ?? "Google user";
+  const profileName = profile?.name ?? profile?.email ?? "Usuário Google";
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     const { currentTarget, clientX, clientY } = event;
