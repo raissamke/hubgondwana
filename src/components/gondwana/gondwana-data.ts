@@ -61,7 +61,7 @@ export const modules: Module[] = [
         id: "tools-routine",
         title: "Mapa de Prospecção",
         description:
-          "Build a repeatable prospecting routine, combine research with prioritization, and identify signals that raise conversion quality.",
+          "Construa uma rotina de prospecção repetível, combine pesquisa com priorização e identifique sinais que elevam a qualidade da conversão.",
         material: "mapa-de-prospeccao.pdf",
         duration: "09:56",
       },
