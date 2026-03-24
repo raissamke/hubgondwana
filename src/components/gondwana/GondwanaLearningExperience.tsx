@@ -222,8 +222,8 @@ export function GondwanaLearningExperience() {
                       <Trophy className="h-6 w-6" />
                     </span>
                     <div>
-                      <p className="font-display text-lg">Final mission complete</p>
-                      <p className="text-sm text-muted-foreground">The confetti celebration is triggered on the last lesson.</p>
+                      <p className="font-display text-lg">Missão final concluída</p>
+                      <p className="text-sm text-muted-foreground">A celebração com confetes é ativada na última aula.</p>
                     </div>
                   </div>
                 )}
