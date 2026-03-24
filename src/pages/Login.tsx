@@ -30,7 +30,7 @@ const Login = () => {
           <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 shadow-glow overflow-hidden">
             <img src={gondwanaIcon} alt="Gondwana" className="h-10 w-10 object-contain" />
           </div>
-          <p className="module-chip mt-6">Internal learning platform</p>
+          <p className="module-chip mt-6">Plataforma interna de aprendizagem</p>
           <h1 className="mt-6 font-display text-4xl leading-tight sm:text-5xl">
             Trilha de Aprendizagem Gondwana
           </h1>
