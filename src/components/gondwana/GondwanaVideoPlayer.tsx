@@ -32,7 +32,7 @@ export function GondwanaVideoPlayer({
         <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
           <div className="module-chip">
             <BookOpen className="h-3.5 w-3.5" />
-            Lesson player
+            Player da aula
           </div>
           <span>{activeLesson.duration}</span>
         </div>
@@ -45,7 +45,7 @@ export function GondwanaVideoPlayer({
               key={activeLesson.id}
               onEnd={onLessonEnd}
               opts={youtubePlayerOptions}
-              title={`Lesson video: ${activeLesson.title}`}
+              title={`Vídeo da aula: ${activeLesson.title}`}
               videoId="jNQXAC9IVRw"
             />
           </div>
@@ -53,23 +53,23 @@ export function GondwanaVideoPlayer({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            Playback must reach the end to unlock the next lesson and save your progress.
+            O vídeo deve ser assistido até o final para desbloquear a próxima aula e salvar seu progresso.
           </p>
           <div className="module-chip w-fit">
             {isCompletingLesson ? (
               <>
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                Saving progress
+                Salvando progresso
               </>
             ) : hasCompletedActiveLesson ? (
               <>
                 <PlayCircle className="h-3.5 w-3.5" />
-                Lesson completed
+                Aula concluída
               </>
             ) : (
               <>
                 <PlayCircle className="h-3.5 w-3.5" />
-                Unlock on video end
+                Desbloqueie ao final do vídeo
               </>
             )}
           </div>

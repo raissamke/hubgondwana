@@ -63,7 +63,7 @@ export function GondwanaLearningExperience() {
   const hasCompletedActiveLesson = completedLessonSet.has(activeLesson.id);
   const isFinalLesson = activeIndex === totalLessons - 1;
   const progressPercentage = Math.round((completedCount / totalLessons) * 100);
-  const profileName = profile?.name ?? profile?.email ?? "Google user";
+  const profileName = profile?.name ?? profile?.email ?? "Usuário Google";
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     const { currentTarget, clientX, clientY } = event;
@@ -117,8 +117,8 @@ export function GondwanaLearningExperience() {
       await signOutUser();
     } catch {
       toast({
-        title: "Sign out failed",
-        description: "Please try again.",
+        title: "Falha ao sair",
+        description: "Tente novamente.",
       });
     }
   };
@@ -155,14 +155,14 @@ export function GondwanaLearningExperience() {
 
                 <div className="gondwana-card w-full max-w-sm p-4">
                   <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>Journey progress</span>
-                    <span>{completedCount}/{totalLessons} lessons</span>
+                    <span>Progresso da jornada</span>
+                    <span>{completedCount}/{totalLessons} aulas</span>
                   </div>
                   <div className="progress-track mt-3">
                     <div className="progress-bar" style={{ width: `${progressPercentage}%` }} />
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Finish the full video to unlock the next phase of the trail.
+                    Assista ao vídeo completo para desbloquear a próxima fase da trilha.
                   </p>
                 </div>
               </header>
@@ -177,30 +177,30 @@ export function GondwanaLearningExperience() {
               <section className="gondwana-card p-5 sm:p-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <h2 className="font-display text-2xl">Supplementary materials</h2>
+                    <h2 className="font-display text-2xl">Materiais complementares</h2>
                     <p className="mt-2 text-muted-foreground">
-                      Download the support content for <span className="font-semibold text-foreground">{activeLesson.material}</span>.
+                      Baixe o conteúdo de apoio para <span className="font-semibold text-foreground">{activeLesson.material}</span>.
                     </p>
                   </div>
                   <Button size="lg" type="button" variant="outline">
                     <Download className="h-4 w-4" />
-                    Download PDF
+                    Baixar PDF
                   </Button>
                 </div>
               </section>
 
               <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="gondwana-card p-5 sm:p-6">
-                  <h2 className="font-display text-2xl">Progression rules</h2>
+                  <h2 className="font-display text-2xl">Regras de progressão</h2>
                   <p className="mt-2 text-muted-foreground">
-                    Only the video end event saves the current lesson in Firestore and unlocks the next step.
+                    Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo.
                   </p>
                   <div className="mt-4 module-chip">
                     {isCompletingLesson
-                      ? "Saving progress..."
+                      ? "Salvando progresso..."
                       : hasCompletedActiveLesson
-                        ? "Current lesson completed"
-                        : "Watch until the final second"}
+                        ? "Aula atual concluída"
+                        : "Assista até o último segundo"}
                   </div>
                 </div>
 
@@ -213,7 +213,7 @@ export function GondwanaLearningExperience() {
                     type="button"
                     variant="next"
                   >
-                    Next Video
+                    Próximo Vídeo
                     <ChevronRight className="h-5 w-5" />
                   </Button>
                 ) : (
@@ -222,8 +222,8 @@ export function GondwanaLearningExperience() {
                       <Trophy className="h-6 w-6" />
                     </span>
                     <div>
-                      <p className="font-display text-lg">Final mission complete</p>
-                      <p className="text-sm text-muted-foreground">The confetti celebration is triggered on the last lesson.</p>
+                      <p className="font-display text-lg">Missão final concluída</p>
+                      <p className="text-sm text-muted-foreground">A celebração com confetes é ativada na última aula.</p>
                     </div>
                   </div>
                 )}

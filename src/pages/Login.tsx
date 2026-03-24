@@ -17,8 +17,8 @@ const Login = () => {
       await signInWithGoogle();
     } catch {
       toast({
-        title: "Google sign-in failed",
-        description: "Please allow the popup and try again.",
+        title: "Falha no login com Google",
+        description: "Permita o popup e tente novamente.",
       });
     }
   };
@@ -30,12 +30,12 @@ const Login = () => {
           <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 shadow-glow overflow-hidden">
             <img src={gondwanaIcon} alt="Gondwana" className="h-10 w-10 object-contain" />
           </div>
-          <p className="module-chip mt-6">Internal learning platform</p>
+          <p className="module-chip mt-6">Plataforma interna de aprendizagem</p>
           <h1 className="mt-6 font-display text-4xl leading-tight sm:text-5xl">
             Trilha de Aprendizagem Gondwana
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-            A modern, gamified journey for internal onboarding, tools mastery, and sales confidence.
+            Uma jornada moderna e gamificada para onboarding interno, domínio de ferramentas e confiança em vendas.
           </p>
           <Button
             className="mt-10 w-full"
@@ -47,7 +47,7 @@ const Login = () => {
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-panel text-sm font-display">
               G
             </span>
-            <span>{isLoading ? "Loading session..." : "Sign in with Google"}</span>
+            <span>{isLoading ? "Carregando sessão..." : "Entrar com Google"}</span>
           </Button>
         </section>
       </main>

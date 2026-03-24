@@ -23,14 +23,14 @@ export type FlattenedLesson = Lesson & {
 export const modules: Module[] = [
   {
     id: "gondwana",
-    title: "Gondwana Module",
-    summary: "Culture, positioning, and the foundations of the journey.",
+    title: "Módulo Gondwana",
+    summary: "Cultura, posicionamento e os fundamentos da jornada.",
     lessons: [
       {
         id: "gondwana-vision",
         title: "Fundamentos Gondwana",
         description:
-          "Understand the internal learning journey, the purpose of Gondwana, and the behavior expected throughout the platform.",
+          "Entenda a jornada interna de aprendizagem, o propósito da Gondwana e o comportamento esperado ao longo da plataforma.",
         material: "gondwana-fundamentos.pdf",
         duration: "08:32",
       },
@@ -38,7 +38,7 @@ export const modules: Module[] = [
         id: "gondwana-playbook",
         title: "Narrativa e Proposta de Valor",
         description:
-          "Learn how to present Gondwana with clarity, connect the core narrative to real scenarios, and strengthen the discovery conversation.",
+          "Aprenda a apresentar a Gondwana com clareza, conectar a narrativa central a cenários reais e fortalecer a conversa de descoberta.",
         material: "gondwana-proposta-valor.pdf",
         duration: "12:18",
       },
@@ -46,14 +46,14 @@ export const modules: Module[] = [
   },
   {
     id: "tools",
-    title: "Tools Module",
-    summary: "Rituals, tooling, and operational fluency for daily execution.",
+    title: "Módulo Ferramentas",
+    summary: "Rituais, ferramentas e fluência operacional para execução diária.",
     lessons: [
       {
         id: "tools-stack",
         title: "Ferramentas Essenciais",
         description:
-          "Map the internal toolkit, discover the ideal flow for each activity, and practice the fastest path for execution with confidence.",
+          "Mapeie o kit de ferramentas interno, descubra o fluxo ideal para cada atividade e pratique o caminho mais rápido para execução com confiança.",
         material: "ferramentas-essenciais.pdf",
         duration: "10:47",
       },
@@ -61,7 +61,7 @@ export const modules: Module[] = [
         id: "tools-routine",
         title: "Mapa de Prospecção",
         description:
-          "Build a repeatable prospecting routine, combine research with prioritization, and identify signals that raise conversion quality.",
+          "Construa uma rotina de prospecção repetível, combine pesquisa com priorização e identifique sinais que elevam a qualidade da conversão.",
         material: "mapa-de-prospeccao.pdf",
         duration: "09:56",
       },
@@ -69,14 +69,14 @@ export const modules: Module[] = [
   },
   {
     id: "sales",
-    title: "Sales Module",
-    summary: "Commercial cadence, objection handling, and closing confidence.",
+    title: "Módulo Vendas",
+    summary: "Cadência comercial, tratamento de objeções e confiança no fechamento.",
     lessons: [
       {
         id: "sales-discovery",
         title: "Diagnóstico Comercial",
         description:
-          "Use consultative questions, structure a stronger conversation, and surface the pains that move deals forward faster.",
+          "Use perguntas consultivas, estruture uma conversa mais forte e revele as dores que aceleram o fechamento de negócios.",
         material: "diagnostico-comercial.pdf",
         duration: "13:05",
       },
@@ -84,7 +84,7 @@ export const modules: Module[] = [
         id: "sales-final",
         title: "Fechamento e Próximos Passos",
         description:
-          "Consolidate the learning path, lead the closing with confidence, and prepare the next stage of the customer journey.",
+          "Consolide a trilha de aprendizagem, conduza o fechamento com confiança e prepare a próxima etapa da jornada do cliente.",
         material: "fechamento-e-proximos-passos.pdf",
         duration: "11:21",
       },

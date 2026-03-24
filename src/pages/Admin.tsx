@@ -57,7 +57,7 @@ export default function Admin() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">Carregando…</p>
       </div>
     );
   }
@@ -78,7 +78,7 @@ export default function Admin() {
           </Button>
           <div>
             <h1 className="font-display text-3xl">Painel Admin</h1>
-            <p className="text-sm text-muted-foreground">Acompanhe o progresso do time em tempo real</p>
+            <p className="text-sm text-muted-foreground">Acompanhe o progresso da equipe em tempo real</p>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export default function Admin() {
               <Users className="h-5 w-5 text-foreground" />
             </span>
             <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Total Users</p>
+              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Total de Usuários</p>
               <p className="font-display text-2xl">{users.length}</p>
             </div>
           </div>
@@ -104,10 +104,10 @@ export default function Admin() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/70 bg-accent/40">
-                    <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
-                    <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
-                    <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Completas</th>
-                    <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
+                     <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Concluídas</th>
+                     <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
                   </tr>
                 </thead>
                 <tbody>
