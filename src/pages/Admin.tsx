@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { totalLessons } from "@/components/gondwana/gondwana-data";
+import { HubNavbar } from "@/components/hub/HubNavbar";
 
 const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
 
@@ -31,13 +32,13 @@ export default function Admin() {
     const fetchUsers = async () => {
       try {
         const snapshot = await getDocs(collection(firebaseDb, "users"));
-        const records: UserRecord[] = snapshot.docs.map((doc) => {
-          const data = doc.data();
+        const records: UserRecord[] = snapshot.docs.map((d) => {
+          const data = d.data();
           const completed = Array.isArray(data.completedLessons)
             ? data.completedLessons.filter((v: unknown): v is string => typeof v === "string")
             : [];
           return {
-            id: doc.id,
+            id: d.id,
             name: typeof data.name === "string" ? data.name : undefined,
             email: typeof data.email === "string" ? data.email : undefined,
             completedLessons: completed,
@@ -56,45 +57,48 @@ export default function Admin() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <p className="text-muted-foreground">Carregando…</p>
       </div>
     );
   }
 
   if (!user || !isAdmin) {
-    return <Navigate to="/platform" replace />;
+    return <Navigate to="/hub" replace />;
   }
 
   return (
-    <div className="gondwana-app min-h-screen py-6 sm:py-8">
-      <main className="container max-w-5xl space-y-6">
+    <div className="min-h-screen bg-background">
+      <HubNavbar />
+      <main className="container max-w-5xl space-y-6 py-8">
         <div className="flex items-center gap-4">
           <Button asChild size="sm" variant="outline">
-            <Link to="/platform">
+            <Link to="/hub">
               <ArrowLeft className="h-4 w-4" />
               Voltar
             </Link>
           </Button>
           <div>
-            <h1 className="font-display text-3xl">Painel Admin</h1>
-            <p className="text-sm text-muted-foreground">Acompanhe o progresso da equipe em tempo real</p>
+            <h1 className="font-display text-3xl text-foreground">Painel Admin</h1>
+            <p className="text-sm text-muted-foreground">
+              Acompanhe o progresso da equipe em tempo real
+            </p>
           </div>
         </div>
 
-        <div className="gondwana-card p-5">
+        <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border/70 bg-accent/60">
-              <Users className="h-5 w-5 text-foreground" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-primary/10">
+              <Users className="h-5 w-5 text-primary" />
             </span>
             <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Total de Usuários</p>
-              <p className="font-display text-2xl">{users.length}</p>
+              <p className="boarding-label">Total de Usuários</p>
+              <p className="font-display text-2xl text-foreground">{users.length}</p>
             </div>
           </div>
         </div>
 
-        <div className="gondwana-card overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
           {isFetching ? (
             <div className="p-8 text-center text-muted-foreground">Carregando usuários…</div>
           ) : users.length === 0 ? (
@@ -103,11 +107,11 @@ export default function Admin() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border/70 bg-accent/40">
-                     <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
-                     <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
-                     <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Concluídas</th>
-                     <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
+                    <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
+                    <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Concluídas</th>
+                    <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
                   </tr>
                 </thead>
                 <tbody>

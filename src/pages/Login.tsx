@@ -9,7 +9,7 @@ const Login = () => {
   const { isLoading, signInWithGoogle, user } = useAuth();
 
   if (!isLoading && user) {
-    return <Navigate to="/platform" replace />;
+    return <Navigate to="/hub" replace />;
   }
 
   const handleSignIn = async () => {
@@ -24,33 +24,33 @@ const Login = () => {
   };
 
   return (
-    <div className="gondwana-app min-h-screen">
-      <main className="container flex min-h-screen items-center justify-center py-8">
-        <section className="gondwana-shell mx-auto w-full max-w-2xl px-6 py-10 text-center sm:px-10 sm:py-14">
-          <div className="mx-auto flex h-16 w-16 animate-float items-center justify-center rounded-[1.5rem] border border-border/70 bg-accent/60 shadow-glow overflow-hidden">
-            <img src={gondwanaIcon} alt="Gondwana" className="h-10 w-10 object-contain" />
-          </div>
-          <p className="module-chip mt-6">Plataforma interna de aprendizagem</p>
-          <h1 className="mt-6 font-display text-4xl leading-tight sm:text-5xl">
-            Trilha de Aprendizagem Gondwana
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Uma jornada moderna e gamificada para onboarding interno, domínio de ferramentas e confiança em vendas.
-          </p>
-          <Button
-            className="mt-10 w-full"
-            disabled={isLoading}
-            variant="google"
-            size="xl"
-            onClick={handleSignIn}
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-panel text-sm font-display">
-              G
-            </span>
-            <span>{isLoading ? "Carregando sessão..." : "Entrar com Google"}</span>
-          </Button>
-        </section>
-      </main>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <section className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-soft sm:p-10">
+        <img
+          src={gondwanaIcon}
+          alt="Gondwana"
+          className="mx-auto h-14 w-14 object-contain"
+        />
+        <p className="boarding-label mt-5">Terminal Interno</p>
+        <h1 className="mt-4 font-display text-3xl leading-tight text-foreground sm:text-4xl">
+          Gondwana Hub
+        </h1>
+        <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+          Seu voo interno começa aqui. Faça login para acessar o terminal da equipe.
+        </p>
+        <Button
+          className="mt-8 w-full"
+          disabled={isLoading}
+          variant="default"
+          size="lg"
+          onClick={handleSignIn}
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10 text-sm font-bold">
+            G
+          </span>
+          <span>{isLoading ? "Preparando embarque..." : "Entrar com Google"}</span>
+        </Button>
+      </section>
     </div>
   );
 };

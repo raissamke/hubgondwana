@@ -47,7 +47,7 @@ const triggerCelebration = () => {
 };
 
 export function GondwanaLearningExperience() {
-  const { completeLesson, completedLessons, profile, signOutUser } = useAuth();
+  const { completeLesson, completedLessons } = useAuth();
   const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
   const [isCompletingLesson, setIsCompletingLesson] = useState(false);
 
@@ -63,7 +63,6 @@ export function GondwanaLearningExperience() {
   const hasCompletedActiveLesson = completedLessonSet.has(activeLesson.id);
   const isFinalLesson = activeIndex === totalLessons - 1;
   const progressPercentage = Math.round((completedCount / totalLessons) * 100);
-  const profileName = profile?.name ?? profile?.email ?? "Usuário Google";
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     const { currentTarget, clientX, clientY } = event;
@@ -112,19 +111,8 @@ export function GondwanaLearningExperience() {
     setActiveLessonId(nextLesson.id);
   };
 
-  const handleSignOut = async () => {
-    try {
-      await signOutUser();
-    } catch {
-      toast({
-        title: "Falha ao sair",
-        description: "Tente novamente.",
-      });
-    }
-  };
-
   return (
-    <div className="gondwana-app min-h-screen py-6 sm:py-8">
+    <div className="gondwana-app py-6 sm:py-8">
       <main className="container">
         <section className="gondwana-shell p-4 sm:p-6" onMouseMove={handlePointerMove}>
           <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -135,9 +123,6 @@ export function GondwanaLearningExperience() {
               lessonsById={lessonsById}
               modules={modules}
               onLessonSelect={handleLessonSelect}
-              onSignOut={handleSignOut}
-              profileName={profileName}
-              profileEmail={profile?.email ?? null}
               progressPercentage={progressPercentage}
             />
 
@@ -218,7 +203,7 @@ export function GondwanaLearningExperience() {
                   </Button>
                 ) : (
                   <div className="gondwana-card flex min-h-20 items-center gap-3 p-5">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border/70 bg-success/15 text-success">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-success/15 text-success">
                       <Trophy className="h-6 w-6" />
                     </span>
                     <div>
