@@ -15,10 +15,11 @@ const Login = () => {
   const handleSignIn = async () => {
     try {
       await signInWithGoogle();
-    } catch {
+    } catch (error: any) {
+      console.error("Erro real do Google login:", error);
       toast({
         title: "Falha no login com Google",
-        description: "Permita o popup e tente novamente.",
+        description: error?.message || "Erro desconhecido",
       });
     }
   };
