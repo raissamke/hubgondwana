@@ -2,7 +2,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
 import { HeroSection } from "@/components/hub/HeroSection";
 import { DepartureBoard } from "@/components/hub/DepartureBoard";
+import { BirthdayBar } from "@/components/hub/BirthdayBar";
 import { CommunityFeed } from "@/components/hub/CommunityFeed";
+import { CalendarSection } from "@/components/hub/CalendarSection";
 
 export default function Hub() {
   const { profile } = useAuth();
@@ -14,7 +16,9 @@ export default function Hub() {
       <main className="container max-w-5xl space-y-10 py-8 pb-20">
         <HeroSection userName={userName} />
         <DepartureBoard />
+        <BirthdayBar />
         <CommunityFeed />
+        <CalendarSection />
       </main>
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
         Conectando pessoas, culturas e destinos · Gondwana Brasil
