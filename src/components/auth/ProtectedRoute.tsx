@@ -7,13 +7,13 @@ export function ProtectedRoute() {
 
   if (isLoading) {
     return (
-      <div className="gondwana-app min-h-screen">
-        <main className="container flex min-h-screen items-center justify-center py-8">
-          <section className="gondwana-shell w-full max-w-md px-6 py-10 text-center sm:px-10 sm:py-14">
-            <p className="module-chip mx-auto w-fit">Auth</p>
-            <h1 className="mt-6 font-display text-3xl">Checking your session...</h1>
-          </section>
-        </main>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="text-center">
+          <p className="boarding-label">Verificação</p>
+          <h1 className="mt-4 font-display text-3xl text-foreground">
+            Conferindo sua sessão...
+          </h1>
+        </div>
       </div>
     );
   }

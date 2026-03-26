@@ -1,5 +1,4 @@
 import { Navigate } from "react-router-dom";
-
 import { useAuth } from "@/contexts/AuthContext";
 
 const Index = () => {
@@ -7,18 +6,18 @@ const Index = () => {
 
   if (isLoading) {
     return (
-      <div className="gondwana-app min-h-screen">
-        <main className="container flex min-h-screen items-center justify-center py-8">
-          <section className="gondwana-shell w-full max-w-md px-6 py-10 text-center sm:px-10 sm:py-14">
-            <p className="module-chip mx-auto w-fit">Autenticação</p>
-            <h1 className="mt-6 font-display text-3xl">Carregando Gondwana...</h1>
-          </section>
-        </main>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="text-center">
+          <p className="boarding-label">Autenticação</p>
+          <h1 className="mt-4 font-display text-3xl text-foreground">
+            Preparando embarque...
+          </h1>
+        </div>
       </div>
     );
   }
 
-  return <Navigate to={user ? "/platform" : "/login"} replace />;
+  return <Navigate to={user ? "/hub" : "/login"} replace />;
 };
 
 export default Index;
