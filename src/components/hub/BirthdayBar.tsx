@@ -35,8 +35,10 @@ function formatBirthdayDate(birthday: string): string {
   return `${day} ${months[month - 1]}`;
 }
 
+type BirthdayEntry = BirthdayUser & { daysUntil: number };
+
 export function BirthdayBar() {
-  const [birthdays, setBirthdays] = useState<BirthdayUser[]>([]);
+  const [birthdays, setBirthdays] = useState<BirthdayEntry[]>([]);
 
   useEffect(() => {
     return onSnapshot(collection(firebaseDb, "users"), (snap) => {
