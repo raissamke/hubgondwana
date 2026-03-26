@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   addDoc,
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   type Timestamp,
   getDocs,
   deleteDoc,
@@ -16,9 +19,18 @@ import { ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { toast } from "@/hooks/use-toast";
+
+const REACTIONS = ["❤️", "🥳", "👏", "😭", "🎉", "😲", "✈️", "😂"] as const;
+
+type Reactions = Record<string, string[]>;
 
 type Post = {
   id: string;
@@ -28,6 +40,7 @@ type Post = {
   text: string;
   imageUrl?: string;
   createdAt: Timestamp | null;
+  reactions?: Reactions;
 };
 
 type Comment = {
@@ -51,6 +64,73 @@ function timeAgo(ts: Timestamp | null): string {
   const days = Math.floor(hours / 24);
   return `${days}d`;
 }
+
+/* ── Reactions Bar ────────────────────────────── */
+
+function PostReactions({
+  postId,
+  reactions,
+  userId,
+}: {
+  postId: string;
+  reactions: Reactions;
+  userId: string | undefined;
+}) {
+  const handleReaction = useCallback(
+    async (emoji: string) => {
+      if (!userId) return;
+      const postRef = doc(firebaseDb, "posts", postId);
+      const field = `reactions.${emoji}`;
+      const hasReacted = reactions[emoji]?.includes(userId);
+
+      await updateDoc(postRef, {
+        [field]: hasReacted ? arrayRemove(userId) : arrayUnion(userId),
+      });
+    },
+    [postId, reactions, userId],
+  );
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {REACTIONS.map((emoji) => {
+        const users = reactions[emoji] || [];
+        const hasReacted = userId ? users.includes(userId) : false;
+        const count = users.length;
+
+        return (
+          <Tooltip key={emoji}>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => void handleReaction(emoji)}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-all duration-200 ${
+                  hasReacted
+                    ? "border-primary/40 bg-primary/10"
+                    : "border-border bg-card hover:border-primary/20 hover:bg-muted/50"
+                } ${count === 0 ? "opacity-60" : ""}`}
+              >
+                <span>{emoji}</span>
+                {count > 0 && (
+                  <span className="text-xs font-medium text-foreground">
+                    {count}
+                  </span>
+                )}
+              </button>
+            </TooltipTrigger>
+            {count > 0 && (
+              <TooltipContent side="top" className="max-w-[200px] text-xs">
+                {users.length <= 5
+                  ? users.join(", ")
+                  : `${users.slice(0, 5).join(", ")} +${users.length - 5}`}
+              </TooltipContent>
+            )}
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Comments ─────────────────────────────────── */
 
 function PostComments({ postId }: { postId: string }) {
   const { profile } = useAuth();
@@ -137,6 +217,8 @@ function PostComments({ postId }: { postId: string }) {
   );
 }
 
+/* ── Feed ─────────────────────────────────────── */
+
 export function CommunityFeed() {
   const { profile, user } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -168,6 +250,7 @@ export function CommunityFeed() {
         authorAvatar: profile.avatarUrl,
         text: newText.trim(),
         createdAt: serverTimestamp(),
+        reactions: {},
       };
       if (newImageUrl.trim()) {
         postData.imageUrl = newImageUrl.trim();
@@ -176,7 +259,7 @@ export function CommunityFeed() {
       setNewText("");
       setNewImageUrl("");
       setShowImageInput(false);
-      toast({ title: "✈️ Despacho publicado!" });
+      toast({ title: "✈️ Publicação realizada com sucesso." });
     } catch {
       toast({
         title: "Erro ao publicar",
@@ -189,7 +272,7 @@ export function CommunityFeed() {
 
   const handleDeletePost = useCallback(
     async (postId: string) => {
-      if (!isAdmin) return;
+      if (!isAdmin && posts.find((p) => p.id === postId)?.authorId !== profile?.id) return;
       try {
         const commentsSnap = await getDocs(
           collection(firebaseDb, "posts", postId, "comments"),
@@ -202,20 +285,17 @@ export function CommunityFeed() {
         toast({ title: "Erro ao remover post" });
       }
     },
-    [isAdmin],
+    [isAdmin, profile?.id, posts],
   );
 
   return (
-    <section
-      className="animate-slide-up"
-      style={{ animationDelay: "0.2s" }}
-    >
+    <section className="animate-slide-up" style={{ animationDelay: "0.2s" }}>
       <div className="mb-4 flex items-baseline justify-between">
         <h2 className="font-display text-2xl text-foreground">
-          Notícias da Equipe
+          🛫 Boletim de Bordo
         </h2>
         <p className="boarding-label hidden sm:block">
-          Despachos internos
+          Compartilhe novidades, aprendizados e momentos da equipe.
         </p>
       </div>
 
@@ -261,7 +341,7 @@ export function CommunityFeed() {
       <div className="mt-4 space-y-4">
         {posts.length === 0 && (
           <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            Nenhum despacho ainda. Seja a primeira a compartilhar!
+            Nenhuma publicação ainda. Seja a primeira a compartilhar!
           </div>
         )}
 
@@ -318,7 +398,16 @@ export function CommunityFeed() {
               />
             )}
 
+            {/* Reactions */}
             <div className="mt-3">
+              <PostReactions
+                postId={post.id}
+                reactions={post.reactions || {}}
+                userId={profile?.id}
+              />
+            </div>
+
+            <div className="mt-2">
               <Button
                 size="sm"
                 variant="ghost"

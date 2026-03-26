@@ -23,6 +23,8 @@ googleProvider.setCustomParameters({
   login_hint: "marketing@gondwanabrasil.com.br",
 });
 
+googleProvider.addScope("https://www.googleapis.com/auth/calendar.readonly");
+
 if (typeof window !== "undefined") {
   void isSupported()
     .then((supported) => {
