@@ -28,6 +28,7 @@ type AuthProfile = {
   name: string | null;
   email: string | null;
   avatarUrl: string | null;
+  accessToken: string | null;
 };
 
 type AuthContextValue = {
@@ -55,6 +56,7 @@ const normalizeCompletedLessons = (value: unknown) =>
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
@@ -109,7 +111,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isAuthResolved, user]);
 
   const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(firebaseAuth, googleProvider);
+    const result = await signInWithPopup(firebaseAuth, googleProvider);
+    const credential = (await import("firebase/auth")).GoogleAuthProvider.credentialFromResult(result);
+    if (credential?.accessToken) {
+      setAccessToken(credential.accessToken);
+    }
   }, []);
 
   const signOutUser = useCallback(async () => {
@@ -130,18 +136,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     profile: user
       ? {
-          id: user.uid,
-          name: user.displayName,
-          email: user.email,
-          avatarUrl: user.photoURL,
-        }
+           id: user.uid,
+           name: user.displayName,
+           email: user.email,
+           avatarUrl: user.photoURL,
+           accessToken,
+         }
       : null,
     completedLessons,
     isLoading,
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [completeLesson, completedLessons, isLoading, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isLoading, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

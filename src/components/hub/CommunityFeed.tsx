@@ -28,7 +28,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { toast } from "@/hooks/use-toast";
 
-const REACTIONS = ["❤️", "🥳", "👏", "😭", "🎉", "😲", "✈️", "😂"] as const;
+const REACTIONS = [
+  { emoji: "❤️", label: "Inspirador" },
+  { emoji: "👏", label: "Orgulho" },
+  { emoji: "🌍", label: "Que demais" },
+  { emoji: "🎉", label: "Parabéns" },
+  { emoji: "✈️", label: "Embarcando junto" },
+] as const;
 
 type Reactions = Record<string, string[]>;
 
@@ -92,7 +98,7 @@ function PostReactions({
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {REACTIONS.map((emoji) => {
+      {REACTIONS.map(({ emoji, label }) => {
         const users = reactions[emoji] || [];
         const hasReacted = userId ? users.includes(userId) : false;
         const count = users.length;
@@ -116,13 +122,11 @@ function PostReactions({
                 )}
               </button>
             </TooltipTrigger>
-            {count > 0 && (
-              <TooltipContent side="top" className="max-w-[200px] text-xs">
-                {users.length <= 5
-                  ? users.join(", ")
-                  : `${users.slice(0, 5).join(", ")} +${users.length - 5}`}
-              </TooltipContent>
-            )}
+            <TooltipContent side="top" className="max-w-[200px] text-xs">
+              {count > 0
+                ? `${label} · ${users.length <= 5 ? users.join(", ") : `${users.slice(0, 5).join(", ")} +${users.length - 5}`}`
+                : label}
+            </TooltipContent>
           </Tooltip>
         );
       })}
@@ -259,7 +263,7 @@ export function CommunityFeed() {
       setNewText("");
       setNewImageUrl("");
       setShowImageInput(false);
-      toast({ title: "✈️ Publicação realizada com sucesso." });
+      toast({ title: "✈️ Atualização publicada no Boletim de Bordo." });
     } catch {
       toast({
         title: "Erro ao publicar",
