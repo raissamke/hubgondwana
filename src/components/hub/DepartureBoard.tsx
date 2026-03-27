@@ -2,7 +2,7 @@ import {
   Clock,
   Globe,
   Briefcase,
-  FolderCloud,
+  CloudUpload,
   FileText,
   GraduationCap,
   ShoppingCart,
