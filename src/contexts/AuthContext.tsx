@@ -136,11 +136,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     profile: user
       ? {
-          id: user.uid,
-          name: user.displayName,
-          email: user.email,
-          avatarUrl: user.photoURL,
-        }
+           id: user.uid,
+           name: user.displayName,
+           email: user.email,
+           avatarUrl: user.photoURL,
+           accessToken,
+         }
       : null,
     completedLessons,
     isLoading,
