@@ -2,6 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
 import { HeroSection } from "@/components/hub/HeroSection";
 import { DepartureBoard } from "@/components/hub/DepartureBoard";
+import { NewsRadar } from "@/components/hub/NewsRadar";
 import { BirthdayBar } from "@/components/hub/BirthdayBar";
 import { CommunityFeed } from "@/components/hub/CommunityFeed";
 import { CalendarSection } from "@/components/hub/CalendarSection";
