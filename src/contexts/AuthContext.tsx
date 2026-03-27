@@ -111,7 +111,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isAuthResolved, user]);
 
   const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(firebaseAuth, googleProvider);
+    const result = await signInWithPopup(firebaseAuth, googleProvider);
+    const credential = (await import("firebase/auth")).GoogleAuthProvider.credentialFromResult(result);
+    if (credential?.accessToken) {
+      setAccessToken(credential.accessToken);
+    }
   }, []);
 
   const signOutUser = useCallback(async () => {
