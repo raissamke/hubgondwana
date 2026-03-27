@@ -17,6 +17,7 @@ export default function Hub() {
       <main className="container max-w-5xl space-y-10 py-8 pb-20">
         <HeroSection userName={userName} />
         <DepartureBoard />
+        <NewsRadar />
         <BirthdayBar />
         <CommunityFeed />
         <CalendarSection />
