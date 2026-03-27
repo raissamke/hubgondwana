@@ -56,6 +56,7 @@ const normalizeCompletedLessons = (value: unknown) =>
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
