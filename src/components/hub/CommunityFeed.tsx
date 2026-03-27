@@ -263,7 +263,7 @@ export function CommunityFeed() {
       setNewText("");
       setNewImageUrl("");
       setShowImageInput(false);
-      toast({ title: "✈️ Publicação realizada com sucesso." });
+      toast({ title: "✈️ Atualização publicada no Boletim de Bordo." });
     } catch {
       toast({
         title: "Erro ao publicar",
