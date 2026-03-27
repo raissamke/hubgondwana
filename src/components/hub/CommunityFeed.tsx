@@ -28,7 +28,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { toast } from "@/hooks/use-toast";
 
-const REACTIONS = ["❤️", "🥳", "👏", "😭", "🎉", "😲", "✈️", "😂"] as const;
+const REACTIONS = [
+  { emoji: "❤️", label: "Inspirador" },
+  { emoji: "👏", label: "Orgulho" },
+  { emoji: "🌍", label: "Que demais" },
+  { emoji: "🎉", label: "Parabéns" },
+  { emoji: "✈️", label: "Embarcando junto" },
+] as const;
 
 type Reactions = Record<string, string[]>;
 
