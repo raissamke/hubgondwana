@@ -28,6 +28,7 @@ type AuthProfile = {
   name: string | null;
   email: string | null;
   avatarUrl: string | null;
+  accessToken: string | null;
 };
 
 type AuthContextValue = {
