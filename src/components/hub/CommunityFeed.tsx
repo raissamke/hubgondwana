@@ -98,7 +98,7 @@ function PostReactions({
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {REACTIONS.map((emoji) => {
+      {REACTIONS.map(({ emoji, label }) => {
         const users = reactions[emoji] || [];
         const hasReacted = userId ? users.includes(userId) : false;
         const count = users.length;
@@ -122,13 +122,11 @@ function PostReactions({
                 )}
               </button>
             </TooltipTrigger>
-            {count > 0 && (
-              <TooltipContent side="top" className="max-w-[200px] text-xs">
-                {users.length <= 5
-                  ? users.join(", ")
-                  : `${users.slice(0, 5).join(", ")} +${users.length - 5}`}
-              </TooltipContent>
-            )}
+            <TooltipContent side="top" className="max-w-[200px] text-xs">
+              {count > 0
+                ? `${label} · ${users.length <= 5 ? users.join(", ") : `${users.slice(0, 5).join(", ")} +${users.length - 5}`}`
+                : label}
+            </TooltipContent>
           </Tooltip>
         );
       })}
