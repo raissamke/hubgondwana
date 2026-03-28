@@ -16,6 +16,7 @@ type Destination = {
   description: string;
   href: string;
   external?: boolean;
+  disabled?: boolean;
 };
 
 const destinations: Destination[] = [
@@ -52,6 +53,7 @@ const destinations: Destination[] = [
     label: "Documentos",
     description: "Políticas e termos",
     href: "#",
+    disabled: true,
   },
   {
     icon: <GraduationCap className="h-5 w-5" />,
@@ -63,26 +65,31 @@ const destinations: Destination[] = [
     icon: <ShoppingCart className="h-5 w-5" />,
     label: "Compras",
     description: "Suprimentos",
-    href: "#",
+    href: "https://docs.google.com/spreadsheets/d/1IvrlrH2IWXbpeugEkkjXJnYQAGwBejqfFzrMBLPEfEY/edit?gid=1471754970#gid=1471754970",
+    external: true,
   },
   {
     icon: <RefreshCw className="h-5 w-5" />,
     label: "Revezamento",
     description: "Escala da equipe",
-    href: "#",
+    href: "https://docs.google.com/spreadsheets/d/1xQPOF_e06tDt8IUzEy5qPupcGX8xUapr0gTbm2PyLpo/edit?gid=0#gid=0",
+    external: true,
   },
 ];
 
 export function DepartureBoard() {
   return (
     <section className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
-      <div className="mb-4 flex items-baseline justify-between">
+      <div className="mb-1">
         <h2 className="font-display text-2xl text-foreground">
           🎫 Acessos do Terminal
         </h2>
+        <p className="text-sm text-muted-foreground">
+          Tudo que você precisa para operar o dia.
+        </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-3 lg:grid-cols-8">
+      <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {destinations.map((dest) => {
           const content = (
             <div className="flex flex-col items-center gap-2 text-center">
@@ -103,6 +110,17 @@ export function DepartureBoard() {
           const baseClass =
             "group flex flex-col items-center rounded-xl border border-border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow";
 
+          if (dest.disabled) {
+            return (
+              <div
+                key={dest.label}
+                className={`${baseClass} cursor-default opacity-60`}
+              >
+                {content}
+              </div>
+            );
+          }
+
           if (dest.external) {
             return (
               <a
@@ -114,17 +132,6 @@ export function DepartureBoard() {
               >
                 {content}
               </a>
-            );
-          }
-
-          if (dest.href === "#") {
-            return (
-              <div
-                key={dest.label}
-                className={`${baseClass} cursor-default opacity-60`}
-              >
-                {content}
-              </div>
             );
           }
 

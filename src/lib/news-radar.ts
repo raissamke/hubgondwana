@@ -19,7 +19,7 @@ export type NewsItem = {
 const COLLECTION = "news_radar";
 const META_DOC = "__meta__";
 const CACHE_HOURS = 24;
-const MAX_ITEMS = 6;
+const MAX_ITEMS = 10;
 
 const feeds = [
   { name: "Embratur", url: "https://embratur.com.br/feed/" },

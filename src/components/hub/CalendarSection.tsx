@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { ExternalLink, ChevronLeft, ChevronRight, MapPin, Clock as ClockIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 
 const MONTH_NAMES = [
@@ -18,8 +19,9 @@ const DAY_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 type CalendarEvent = {
   id: string;
   summary: string;
-  start: string; // ISO datetime or date
+  start: string;
   end: string;
+  location?: string;
 };
 
 function getDaysInMonth(year: number, month: number) {
@@ -36,6 +38,11 @@ function formatTime(isoString: string): string {
   return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
+function formatDayLabel(day: number, month: number, year: number): string {
+  const d = new Date(year, month, day);
+  return d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+}
+
 export function CalendarSection() {
   const { profile } = useAuth();
   const accessToken = profile?.accessToken;
@@ -44,7 +51,7 @@ export function CalendarSection() {
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(today.getDate());
 
   const fetchEvents = useCallback(async () => {
     if (!accessToken) return;
@@ -63,6 +70,7 @@ export function CalendarSection() {
         summary: item.summary || "Sem título",
         start: item.start?.dateTime || item.start?.date || "",
         end: item.end?.dateTime || item.end?.date || "",
+        location: item.location || undefined,
       }));
       setEvents(items);
     } catch {
@@ -86,8 +94,6 @@ export function CalendarSection() {
     const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     return events.filter((e) => e.start.startsWith(dateStr));
   };
-
-  const hasEvents = (day: number) => eventsForDay(day).length > 0;
 
   const prevMonth = () => {
     if (currentMonth === 0) {
@@ -123,101 +129,132 @@ export function CalendarSection() {
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
-        {/* Month Navigation */}
-        <div className="mb-4 flex items-center justify-between">
-          <Button size="sm" variant="ghost" onClick={prevMonth}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <h3 className="font-display text-lg text-foreground">
-            {MONTH_NAMES[currentMonth]} {currentYear}
-          </h3>
-          <Button size="sm" variant="ghost" onClick={nextMonth}>
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-
-        {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-1 text-center">
-          {DAY_NAMES.map((d) => (
-            <div key={d} className="boarding-label py-2">
-              {d}
+        <div className="flex flex-col gap-5 lg:flex-row">
+          {/* Calendar – 70% */}
+          <div className="min-w-0 flex-[7]">
+            {/* Month Navigation */}
+            <div className="mb-4 flex items-center justify-between">
+              <Button size="sm" variant="ghost" onClick={prevMonth}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <h3 className="font-display text-lg text-foreground">
+                {MONTH_NAMES[currentMonth]} {currentYear}
+              </h3>
+              <Button size="sm" variant="ghost" onClick={nextMonth}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
             </div>
-          ))}
-        </div>
 
-        {/* Calendar Grid */}
-        <div className="grid grid-cols-7 gap-1">
-          {blanks.map((b) => (
-            <div key={`blank-${b}`} className="aspect-square" />
-          ))}
-          {days.map((day) => {
-            const dayEvents = eventsForDay(day);
-            const dayHasEvents = dayEvents.length > 0;
-            const isSelected = selectedDay === day;
+            {/* Day Headers */}
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {DAY_NAMES.map((d) => (
+                <div key={d} className="boarding-label py-2">
+                  {d}
+                </div>
+              ))}
+            </div>
 
-            const cell = (
-              <button
-                key={day}
-                onClick={() => setSelectedDay(isSelected ? null : day)}
-                className={`relative flex aspect-square items-center justify-center rounded-lg text-sm transition-all duration-200 ${
-                  isTodayDate(day)
-                    ? "bg-primary font-bold text-primary-foreground shadow-glow"
-                    : isSelected
-                      ? "bg-accent font-semibold text-foreground"
-                      : "text-foreground hover:bg-muted/50"
-                }`}
-              >
-                {day}
-                {dayHasEvents && (
-                  <span className="absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-primary" />
-                )}
-              </button>
-            );
+            {/* Calendar Grid */}
+            <div className="grid grid-cols-7 gap-1">
+              {blanks.map((b) => (
+                <div key={`blank-${b}`} className="aspect-square" />
+              ))}
+              {days.map((day) => {
+                const dayEvents = eventsForDay(day);
+                const dayHasEvents = dayEvents.length > 0;
+                const isSelected = selectedDay === day;
 
-            if (dayHasEvents && !isSelected) {
-              return (
-                <Tooltip key={day}>
-                  <TooltipTrigger asChild>{cell}</TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-[220px] text-xs">
-                    {dayEvents.slice(0, 3).map((e) => (
-                      <div key={e.id}>
-                        <span className="font-semibold">{e.summary}</span>
-                        <span className="ml-1 text-muted-foreground">{formatTime(e.start)}</span>
-                      </div>
-                    ))}
-                    {dayEvents.length > 3 && (
-                      <div className="text-muted-foreground">+{dayEvents.length - 3} mais</div>
+                const cell = (
+                  <button
+                    key={day}
+                    onClick={() => setSelectedDay(isSelected ? null : day)}
+                    className={`relative flex aspect-square items-center justify-center rounded-lg text-sm transition-all duration-200 ${
+                      isTodayDate(day)
+                        ? "bg-primary font-bold text-primary-foreground shadow-glow"
+                        : isSelected
+                          ? "bg-accent font-semibold text-foreground"
+                          : "text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    {day}
+                    {dayHasEvents && (
+                      <span className="absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-primary" />
                     )}
-                  </TooltipContent>
-                </Tooltip>
-              );
-            }
+                  </button>
+                );
 
-            return cell;
-          })}
-        </div>
+                if (dayHasEvents && !isSelected) {
+                  return (
+                    <Tooltip key={day}>
+                      <TooltipTrigger asChild>{cell}</TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[220px] text-xs">
+                        {dayEvents.slice(0, 3).map((e) => (
+                          <div key={e.id}>
+                            <span className="font-semibold">{e.summary}</span>
+                            <span className="ml-1 text-muted-foreground">{formatTime(e.start)}</span>
+                          </div>
+                        ))}
+                        {dayEvents.length > 3 && (
+                          <div className="text-muted-foreground">+{dayEvents.length - 3} mais</div>
+                        )}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
 
-        {/* Selected day events */}
-        {selectedDay !== null && (
-          <div className="mt-4 border-t border-border pt-4">
-            <h4 className="mb-2 text-sm font-semibold text-foreground">
-              Eventos em {selectedDay}/{currentMonth + 1}
+                return cell;
+              })}
+            </div>
+          </div>
+
+          {/* Side Panel – 30% */}
+          <div className="flex-[3] rounded-lg border border-border bg-muted/30 p-4 lg:min-h-[340px]">
+            <h4 className="mb-1 flex items-center gap-1.5 text-sm font-bold text-foreground">
+              📍 Programação do Dia
             </h4>
-            {selectedEvents.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhum evento neste dia.</p>
+            {selectedDay ? (
+              <>
+                <p className="mb-3 text-xs capitalize text-muted-foreground">
+                  {formatDayLabel(selectedDay, currentMonth, currentYear)}
+                </p>
+                {selectedEvents.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum compromisso programado para este dia.
+                  </p>
+                ) : (
+                  <ScrollArea className="max-h-[260px]">
+                    <div className="space-y-2 pr-2">
+                      {selectedEvents.map((e) => (
+                        <div
+                          key={e.id}
+                          className="rounded-lg border border-border bg-card px-3 py-2 transition-colors"
+                        >
+                          <p className="text-sm font-medium text-foreground">{e.summary}</p>
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1">
+                              <ClockIcon className="h-3 w-3" />
+                              {formatTime(e.start)}
+                            </span>
+                            {e.location && (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="h-3 w-3" />
+                                <span className="line-clamp-1">{e.location}</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                )}
+              </>
             ) : (
-              <div className="space-y-2">
-                {selectedEvents.map((e) => (
-                  <div key={e.id} className="flex items-center gap-2 rounded-lg bg-muted/30 px-3 py-2 text-sm">
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-                    <span className="font-medium text-foreground">{e.summary}</span>
-                    <span className="ml-auto text-xs text-muted-foreground">{formatTime(e.start)}</span>
-                  </div>
-                ))}
-              </div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Selecione um dia para ver a programação.
+              </p>
             )}
           </div>
-        )}
+        </div>
 
         {/* No token notice */}
         {!accessToken && (
