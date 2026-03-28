@@ -6,6 +6,7 @@ import { NewsRadar } from "@/components/hub/NewsRadar";
 import { BirthdayBar } from "@/components/hub/BirthdayBar";
 import { CommunityFeed } from "@/components/hub/CommunityFeed";
 import { CalendarSection } from "@/components/hub/CalendarSection";
+import { CrewRanking } from "@/components/hub/CrewRanking";
 
 export default function Hub() {
   const { profile } = useAuth();
@@ -19,6 +20,7 @@ export default function Hub() {
         <DepartureBoard />
         <NewsRadar />
         <BirthdayBar />
+        <CrewRanking />
         <CommunityFeed />
         <CalendarSection />
       </main>

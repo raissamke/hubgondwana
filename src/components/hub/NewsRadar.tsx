@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { ExternalLink, Globe, ChevronLeft, ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getNewsRadar, type NewsItem } from "@/lib/news-radar";
 
@@ -12,7 +11,6 @@ function formatDate(date: Date): string {
   });
 }
 
-// Stock editorial images for the carousel overlay
 const EDITORIAL_IMAGES = [
   "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&h=500&fit=crop",
@@ -20,6 +18,10 @@ const EDITORIAL_IMAGES = [
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&h=500&fit=crop",
+  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&h=500&fit=crop",
+  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&h=500&fit=crop",
+  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=900&h=500&fit=crop",
+  "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=900&h=500&fit=crop",
 ];
 
 export function NewsRadar() {
@@ -108,19 +110,13 @@ export function NewsRadar() {
 
       {/* Carousel */}
       <div className="group relative overflow-hidden rounded-2xl">
-        {/* Background image */}
         <div
           className="relative h-64 w-full bg-cover bg-center transition-transform duration-[250ms] ease-in-out group-hover:scale-[1.02] sm:h-72"
           style={{ backgroundImage: `url(${bgImage})` }}
         >
-          {/* Dark overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
 
-          {/* Content */}
           <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
-            <Badge className="mb-3 w-fit border-none bg-primary text-primary-foreground text-[10px] uppercase tracking-wider">
-              {item.source}
-            </Badge>
             <h3 className="line-clamp-2 text-lg font-bold leading-snug text-white sm:text-xl md:text-2xl">
               {item.title}
             </h3>
@@ -134,14 +130,13 @@ export function NewsRadar() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-white/90 transition-colors hover:text-white"
               >
-                Explorar notícia
+                Ler matéria →
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Navigation arrows */}
         {count > 1 && (
           <>
             <button
@@ -161,7 +156,6 @@ export function NewsRadar() {
           </>
         )}
 
-        {/* Dot indicators */}
         {count > 1 && (
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
             {news.map((_, i) => (
