@@ -36,9 +36,12 @@ export function CrewRanking() {
           const trailCount = getCompletedTrailCount(completedLessons);
           const percent = totalLessons > 0 ? Math.round((trailCount / totalLessons) * 100) : 0;
 
+          const fullName = data.name || data.email || "Tripulante";
+          const firstName = fullName.split(" ")[0];
+
           members.push({
             id: doc.id,
-            name: data.name || data.email || "Tripulante",
+            name: firstName,
             coins: percent,
           });
         });
