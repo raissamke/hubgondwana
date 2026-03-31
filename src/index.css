@@ -186,6 +186,48 @@
   .glass-divider {
     @apply border-t border-border/60;
   }
+
+  /* ── Editorial Viewer ──────────────────────────── */
+
+  .editorial-viewer {
+    @apply mx-auto max-w-4xl outline-none;
+  }
+
+  .editorial-stage {
+    @apply relative flex items-center gap-3;
+  }
+
+  .editorial-arrow {
+    @apply z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-soft backdrop-blur-sm transition-all duration-200 hover:bg-accent/40 hover:shadow-glow disabled:opacity-25 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .editorial-frame {
+    @apply relative flex-1 overflow-hidden rounded-xl border border-border/60 bg-card shadow-soft;
+  }
+
+  .editorial-iframe {
+    @apply h-[70vh] w-full border-0;
+  }
+
+  .editorial-loader {
+    @apply absolute inset-0 z-10 flex items-center justify-center bg-card/80;
+  }
+
+  .editorial-spinner {
+    @apply h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary;
+  }
+
+  .editorial-footer {
+    @apply mt-4 flex items-center gap-4;
+  }
+
+  .editorial-track {
+    @apply flex-1 h-2 overflow-hidden rounded-full bg-muted;
+  }
+
+  .editorial-bar {
+    @apply h-full rounded-full bg-primary shadow-glow transition-all duration-500;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
