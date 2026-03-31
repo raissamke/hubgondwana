@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ChevronRight, BookOpen } from "lucide-react";
+import { EditorialViewer } from "@/components/editorial/EditorialViewer";
 import type { LibraryItem, OnboardingStep } from "../onboarding-data";
 
 type Props = {
@@ -12,13 +13,14 @@ type Props = {
 export function StepLibrary({ step, onComplete, isCompleted }: Props) {
   const items = step.libraryItems ?? [];
   const [viewedItems, setViewedItems] = useState<Set<string>>(
-    isCompleted ? new Set(items.map((i) => i.id)) : new Set()
+    isCompleted ? new Set(items.map((i) => i.id)) : new Set(),
   );
   const [activeItem, setActiveItem] = useState<LibraryItem | null>(null);
 
-  const allViewed = items.length > 0 && items.every((i) => viewedItems.has(i.id));
+  const allViewed =
+    items.length > 0 && items.every((i) => viewedItems.has(i.id));
 
-  // When opening an item, mark it as viewed after 20s
+  // Auto-mark item as viewed after 20s of viewing
   useEffect(() => {
     if (!activeItem) return;
     if (viewedItems.has(activeItem.id)) return;
@@ -30,10 +32,18 @@ export function StepLibrary({ step, onComplete, isCompleted }: Props) {
     return () => clearTimeout(timer);
   }, [activeItem, viewedItems]);
 
+  const handleAllPagesViewed = () => {
+    if (activeItem && !viewedItems.has(activeItem.id)) {
+      setViewedItems((prev) => new Set(prev).add(activeItem.id));
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="text-center">
-        <p className="module-chip mx-auto">{step.icon} {step.title}</p>
+        <p className="module-chip mx-auto">
+          {step.icon} {step.title}
+        </p>
         <h2 className="mt-4 font-display text-3xl text-foreground sm:text-4xl">
           {step.subtitle}
         </h2>
@@ -54,15 +64,14 @@ export function StepLibrary({ step, onComplete, isCompleted }: Props) {
               Voltar à lista
             </Button>
           </div>
-          <div className="gondwana-card overflow-hidden">
-            <iframe
-              src={activeItem.embedUrl}
-              className="h-[70vh] w-full border-0"
-              allow="autoplay"
-              allowFullScreen
-              title={activeItem.title}
-            />
-          </div>
+
+          <EditorialViewer
+            embedUrl={activeItem.embedUrl}
+            totalPages={activeItem.totalPages ?? 20}
+            title={activeItem.title}
+            onAllPagesViewed={handleAllPagesViewed}
+          />
+
           {!viewedItems.has(activeItem.id) && (
             <p className="text-center text-sm text-muted-foreground">
               Navegue pelo documento para marcá-lo como concluído...
@@ -110,7 +119,9 @@ export function StepLibrary({ step, onComplete, isCompleted }: Props) {
             type="button"
             variant="next"
           >
-            {allViewed || isCompleted ? "Continuar" : "Visualize todos os itens para continuar"}
+            {allViewed || isCompleted
+              ? "Continuar"
+              : "Visualize todos os itens para continuar"}
             <ChevronRight className="h-5 w-5" />
           </Button>
         </div>

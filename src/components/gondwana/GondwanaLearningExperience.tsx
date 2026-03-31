@@ -47,11 +47,12 @@ const triggerCelebration = () => {
 };
 
 export function GondwanaLearningExperience() {
-  const { completeLesson, completedLessons } = useAuth();
+  const { completeLesson, completedLessons, onboardingProgress, isOnboardingComplete } = useAuth();
   const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
   const [isCompletingLesson, setIsCompletingLesson] = useState(false);
 
   const completedLessonSet = useMemo(() => new Set(completedLessons), [completedLessons]);
+  const onboardingSet = useMemo(() => new Set(onboardingProgress), [onboardingProgress]);
   const lessonsById = useMemo(
     () => new Map(flattenedLessons.map((lesson) => [lesson.id, lesson])),
     [],
@@ -78,6 +79,7 @@ export function GondwanaLearningExperience() {
     isLessonUnlocked(lessonIndex, completedCount);
 
   const handleLessonSelect = (lessonId: string, lessonIndex: number) => {
+    if (!isOnboardingComplete) return;
     if (!isUnlocked(lessonIndex)) return;
     setActiveLessonId(lessonId);
   };
@@ -124,6 +126,8 @@ export function GondwanaLearningExperience() {
               modules={modules}
               onLessonSelect={handleLessonSelect}
               progressPercentage={progressPercentage}
+              onboardingProgress={onboardingSet}
+              isOnboardingComplete={isOnboardingComplete}
             />
 
             <div className="space-y-6">

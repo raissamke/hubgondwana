@@ -10,6 +10,7 @@ export type LibraryItem = {
   id: string;
   title: string;
   embedUrl: string;
+  totalPages?: number;
 };
 
 export type OnboardingStep = {
@@ -23,6 +24,8 @@ export type OnboardingStep = {
   videoId?: string;
   /** Google Drive/Slides embed URL (for type "slides") */
   embedUrl?: string;
+  /** Total pages for EditorialViewer */
+  totalPages?: number;
   /** Library items (for type "library") */
   libraryItems?: LibraryItem[];
 };
@@ -61,6 +64,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     type: "slides",
     icon: "📊",
     embedUrl: driveEmbed("1rBv_EXea2pKh8BQWt3lIgMLD_JHhUD7F"),
+    totalPages: 30,
   },
   {
     id: "documentacao",
@@ -82,21 +86,25 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
         id: "livro-alma",
         title: "Livro da Alma",
         embedUrl: driveEmbed("1lHMABW4VD_Yq6W-9VcjMiL2zYlshImEN"),
+        totalPages: 40,
       },
       {
         id: "revista-andanca",
         title: "Revista Andança",
         embedUrl: driveEmbed("1HFqw69nF5RlENYOIirF_7tUsnNpZgRl8"),
+        totalPages: 30,
       },
       {
         id: "relatorio-impacto",
         title: "Relatório de Impacto",
         embedUrl: driveEmbed("1aWpZHtYhYtz-RnYPxKnoBfG5QGtcsKyX"),
+        totalPages: 25,
       },
       {
         id: "brochure",
         title: "Brochure",
         embedUrl: driveEmbed("1KRsYi5jxxYgsAoZ943UJeKF8r_28ZXkL"),
+        totalPages: 15,
       },
     ],
   },
@@ -112,21 +120,25 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
         id: "acordos-casa-gond",
         title: "Acordos Casa Gond",
         embedUrl: driveEmbed("1nosArpG_B4hx83bg3_uqrXgT-pVbm9oe"),
+        totalPages: 10,
       },
       {
         id: "cultura-home-office",
         title: "Cultura Home Office",
         embedUrl: driveEmbed("18dCuPN2sgJh32ytCGPAY_euWBsMy1X4v"),
+        totalPages: 10,
       },
       {
         id: "acordos-gondwana",
         title: "Acordos Gondwana Brasil",
         embedUrl: driveEmbed("1G1JVa0-p7BCdvMDV1ik5P1UTKRQtbXfI"),
+        totalPages: 15,
       },
       {
         id: "apresentacao-rh",
         title: "Apresentação RH",
         embedUrl: slidesEmbed("15Er0RLI6D6fa1PEYP4KtN6nouhXupq2dXTzdmDIvpE8"),
+        totalPages: 20,
       },
     ],
   },
@@ -138,6 +150,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     type: "slides",
     icon: "💬",
     embedUrl: slidesEmbed("1fCjiIJsjXA7q8z1A6yL5ANEttaBLVKEvwJ1m8JwT1FI"),
+    totalPages: 15,
   },
   {
     id: "panorama",
@@ -147,6 +160,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     type: "completion",
     icon: "🌎",
     embedUrl: slidesEmbed("14GW6a8EXsPLZzk1B0CYCtd2CM5pptD52"),
+    totalPages: 10,
   },
 ];
 
