@@ -11,6 +11,7 @@ import {
   type InternalDocument,
 } from "@/lib/documents";
 import { toast } from "sonner";
+import emailjs from "@emailjs/browser";
 
 export default function Documents() {
   const { user } = useAuth();
