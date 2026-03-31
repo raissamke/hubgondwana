@@ -111,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       () => {
         setCompletedLessons([]);
+        setOnboardingProgress([]);
         setIsProfileLoading(false);
       },
     );
