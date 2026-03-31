@@ -23,7 +23,8 @@ const MAX_ITEMS = 10;
 
 const feeds = [
   { name: "Embratur", url: "https://embratur.com.br/feed/" },
-  { name: "Diário do Turismo", url: "https://diariodoturismo.com.br/feed/" },
+  { name: "Skift", url: "https://skift.com/feed/" },
+  { name: "Travelife", url: "https://travelifestaybetter.com/feed/" },
 ];
 
 const PROXY = "https://api.allorigins.win/raw?url=";
