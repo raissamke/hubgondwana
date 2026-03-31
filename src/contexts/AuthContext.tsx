@@ -79,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!user) {
       setCompletedLessons([]);
+      setOnboardingProgress([]);
       setIsProfileLoading(false);
       return;
     }
