@@ -35,6 +35,8 @@ type AuthContextValue = {
   user: User | null;
   profile: AuthProfile | null;
   completedLessons: string[];
+  onboardingProgress: string[];
+  isOnboardingComplete: boolean;
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -43,6 +45,7 @@ type AuthContextValue = {
 
 type UserDocument = {
   completedLessons?: unknown;
+  onboardingProgress?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -58,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
+  const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
@@ -75,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!user) {
       setCompletedLessons([]);
+      setOnboardingProgress([]);
       setIsProfileLoading(false);
       return;
     }
@@ -88,10 +93,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!snapshot.exists()) {
           void setDoc(userDocumentReference, {
             completedLessons: [],
+            onboardingProgress: [],
             name: user.displayName ?? null,
             email: user.email ?? null,
           }).catch(() => {
             setCompletedLessons([]);
+            setOnboardingProgress([]);
             setIsProfileLoading(false);
           });
           return;
@@ -99,10 +106,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
+        setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
         setIsProfileLoading(false);
       },
       () => {
         setCompletedLessons([]);
+        setOnboardingProgress([]);
         setIsProfileLoading(false);
       },
     );
@@ -131,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
+  const isOnboardingComplete = onboardingProgress.length >= 8;
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -144,11 +154,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          }
       : null,
     completedLessons,
+    onboardingProgress,
+    isOnboardingComplete,
     isLoading,
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isLoading, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

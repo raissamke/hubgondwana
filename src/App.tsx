@@ -11,6 +11,7 @@ import Hub from "./pages/Hub";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
 import Platform from "./pages/Platform";
 
 const App = () => (
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/hub" element={<Hub />} />
+            <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/platform" element={<Platform />} />
             <Route path="/documentos" element={<Documents />} />
             <Route path="/admin" element={<Admin />} />
