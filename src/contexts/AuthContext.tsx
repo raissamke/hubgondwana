@@ -106,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
+        setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
         setIsProfileLoading(false);
       },
       () => {
