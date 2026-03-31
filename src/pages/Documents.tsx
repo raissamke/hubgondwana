@@ -27,6 +27,10 @@ export default function Documents() {
   const documents = getDocuments();
 
   useEffect(() => {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }, []);
+
+  useEffect(() => {
     if (!user) return;
     getAcceptedDocIds(user.uid)
       .then(setAcceptedIds)
