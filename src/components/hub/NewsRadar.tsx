@@ -87,7 +87,7 @@ export function NewsRadar() {
   }
 
   const item = news[current];
-  const bgImage = EDITORIAL_IMAGES[current % EDITORIAL_IMAGES.length];
+  const bgImage = item.image || FALLBACK_IMAGES[current % FALLBACK_IMAGES.length];
 
   return (
     <section className="space-y-4">
