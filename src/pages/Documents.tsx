@@ -13,6 +13,8 @@ import {
 import { toast } from "sonner";
 import emailjs from "@emailjs/browser";
 
+const EMAILJS_PUBLIC_KEY = "a5AnQdPcBowJefr40";
+
 export default function Documents() {
   const { user } = useAuth();
   const [acceptedIds, setAcceptedIds] = useState<Set<string>>(new Set());
@@ -23,6 +25,10 @@ export default function Documents() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const documents = getDocuments();
+
+  useEffect(() => {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -58,18 +64,23 @@ export default function Documents() {
       await acceptDocument(user.uid, user.email ?? "", activeDoc.id);
       setAcceptedIds((prev) => new Set(prev).add(activeDoc.id));
 
-      // Dispara e-mail via EmailJS (fire-and-forget)
-      emailjs.send(
-        "service_y40l2fe",
-        "template_fiawq1h",
-        {
-          user_name: user.displayName ?? user.email ?? "Usuário",
-          user_email: user.email ?? "",
-          document_name: activeDoc.title,
-          date: new Date().toLocaleString("pt-BR"),
-        },
-        "a5AnQdPcBowJefr40",
-      ).catch((err) => console.warn("EmailJS falhou:", err));
+      // Envia e-mail via EmailJS com await para debug
+      try {
+        const emailResult = await emailjs.send(
+          "service_y40l2fe",
+          "template_fiawq1h",
+          {
+            user_name: user.displayName ?? user.email ?? "Usuário",
+            user_email: user.email ?? "",
+            document_name: activeDoc.title,
+            date: new Date().toLocaleString("pt-BR"),
+          },
+        );
+        console.log("EmailJS enviado com sucesso:", emailResult);
+      } catch (emailErr) {
+        console.error("EmailJS falhou:", emailErr);
+        toast.error("Ciência registrada, mas falha ao enviar e-mail.");
+      }
 
       toast.success("Confirmação de ciência registrada com sucesso.");
       closeDoc();
