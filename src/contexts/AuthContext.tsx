@@ -140,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
+  const isOnboardingComplete = onboardingProgress.length >= 8;
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -153,11 +154,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          }
       : null,
     completedLessons,
+    onboardingProgress,
+    isOnboardingComplete,
     isLoading,
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isLoading, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
