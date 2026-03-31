@@ -11,17 +11,12 @@ function formatDate(date: Date): string {
   });
 }
 
-const EDITORIAL_IMAGES = [
+const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&h=500&fit=crop",
   "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=900&h=500&fit=crop",
-  "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=900&h=500&fit=crop",
 ];
 
 export function NewsRadar() {
