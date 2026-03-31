@@ -13,6 +13,8 @@ import {
 import { toast } from "sonner";
 import emailjs from "@emailjs/browser";
 
+const EMAILJS_PUBLIC_KEY = "a5AnQdPcBowJefr40";
+
 export default function Documents() {
   const { user } = useAuth();
   const [acceptedIds, setAcceptedIds] = useState<Set<string>>(new Set());
