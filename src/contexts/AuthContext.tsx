@@ -35,6 +35,8 @@ type AuthContextValue = {
   user: User | null;
   profile: AuthProfile | null;
   completedLessons: string[];
+  onboardingProgress: string[];
+  isOnboardingComplete: boolean;
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
