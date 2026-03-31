@@ -45,6 +45,7 @@ type AuthContextValue = {
 
 type UserDocument = {
   completedLessons?: unknown;
+  onboardingProgress?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
