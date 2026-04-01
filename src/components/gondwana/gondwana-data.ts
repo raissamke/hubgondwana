@@ -1,9 +1,26 @@
+export type LessonContentType = "video" | "slides" | "library";
+
+export type LibraryDocument = {
+  id: string;
+  title: string;
+  embedUrl: string;
+  totalPages: number;
+};
+
 export type Lesson = {
   id: string;
   title: string;
   description: string;
   material: string;
   duration: string;
+  /** Defaults to "video" */
+  contentType?: LessonContentType;
+  /** Embed URL for slides/PDF content */
+  embedUrl?: string;
+  /** Total pages for EditorialViewer */
+  totalPages?: number;
+  /** Multiple documents for "library" type */
+  libraryDocuments?: LibraryDocument[];
 };
 
 export type Module = {
