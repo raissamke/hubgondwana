@@ -157,12 +157,21 @@ export function GondwanaLearningExperience() {
                 </div>
               </header>
 
-              <GondwanaVideoPlayer
-                activeLesson={activeLesson}
-                hasCompletedActiveLesson={hasCompletedActiveLesson}
-                isCompletingLesson={isCompletingLesson}
-                onLessonEnd={handleLessonComplete}
-              />
+              {(activeLesson.contentType === "slides" || activeLesson.contentType === "library") ? (
+                <GondwanaEditorialPlayer
+                  activeLesson={activeLesson}
+                  hasCompletedActiveLesson={hasCompletedActiveLesson}
+                  isCompletingLesson={isCompletingLesson}
+                  onAllViewed={handleLessonComplete}
+                />
+              ) : (
+                <GondwanaVideoPlayer
+                  activeLesson={activeLesson}
+                  hasCompletedActiveLesson={hasCompletedActiveLesson}
+                  isCompletingLesson={isCompletingLesson}
+                  onLessonEnd={handleLessonComplete}
+                />
+              )}
 
               <section className="gondwana-card p-5 sm:p-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
