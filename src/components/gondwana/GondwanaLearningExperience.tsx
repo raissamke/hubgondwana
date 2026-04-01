@@ -1,6 +1,6 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import confetti from "canvas-confetti";
-import { CheckCircle2, ChevronRight, Download, FileText, Trophy } from "lucide-react";
+import { ChevronRight, Download, Trophy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -48,11 +48,12 @@ const triggerCelebration = () => {
 };
 
 export function GondwanaLearningExperience() {
-  const { completeLesson, completedLessons } = useAuth();
+  const { completeLesson, completedLessons, onboardingProgress, isOnboardingComplete } = useAuth();
   const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
   const [isCompletingLesson, setIsCompletingLesson] = useState(false);
 
   const completedLessonSet = useMemo(() => new Set(completedLessons), [completedLessons]);
+  const onboardingSet = useMemo(() => new Set(onboardingProgress), [onboardingProgress]);
   const lessonsById = useMemo(
     () => new Map(flattenedLessons.map((lesson) => [lesson.id, lesson])),
     [],
@@ -79,6 +80,7 @@ export function GondwanaLearningExperience() {
     isLessonUnlocked(lessonIndex, completedCount);
 
   const handleLessonSelect = (lessonId: string, lessonIndex: number) => {
+    if (!isOnboardingComplete) return;
     if (!isUnlocked(lessonIndex)) return;
     setActiveLessonId(lessonId);
   };
@@ -112,25 +114,6 @@ export function GondwanaLearningExperience() {
     setActiveLessonId(nextLesson.id);
   };
 
-  const contentType = activeLesson.contentType ?? "video";
-
-  const progressLabel =
-    contentType === "slides" || contentType === "library"
-      ? "Navegue por todas as páginas para salvar a aula e desbloquear o próximo passo."
-      : contentType === "info"
-        ? "Conclua esta etapa para avançar na trilha."
-        : "Assista ao vídeo completo para desbloquear a próxima fase da trilha.";
-
-  const statusLabel = isCompletingLesson
-    ? "Salvando progresso..."
-    : hasCompletedActiveLesson
-      ? "Aula atual concluída"
-      : contentType === "slides" || contentType === "library"
-        ? "Navegue por todas as páginas"
-        : contentType === "info"
-          ? "Clique em concluir para avançar"
-          : "Assista até o último segundo";
-
   return (
     <div className="gondwana-app py-6 sm:py-8">
       <main className="container">
@@ -144,6 +127,8 @@ export function GondwanaLearningExperience() {
               modules={modules}
               onLessonSelect={handleLessonSelect}
               progressPercentage={progressPercentage}
+              onboardingProgress={onboardingSet}
+              isOnboardingComplete={isOnboardingComplete}
             />
 
             <div className="space-y-6">
@@ -167,40 +152,12 @@ export function GondwanaLearningExperience() {
                     <div className="progress-bar" style={{ width: `${progressPercentage}%` }} />
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {progressLabel}
+                    Assista ao vídeo completo para desbloquear a próxima fase da trilha.
                   </p>
                 </div>
               </header>
 
-              {/* ── Content area ── */}
-              {contentType === "info" ? (
-                <section className="gondwana-card flex flex-col items-center justify-center p-8 sm:p-12 text-center">
-                  <span className="flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-primary/10 text-primary">
-                    {hasCompletedActiveLesson ? (
-                      <CheckCircle2 className="h-10 w-10" />
-                    ) : (
-                      <FileText className="h-10 w-10" />
-                    )}
-                  </span>
-                  <h2 className="mt-6 font-display text-2xl text-foreground">
-                    {activeLesson.title}
-                  </h2>
-                  <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-                    {activeLesson.description}
-                  </p>
-                  {!hasCompletedActiveLesson && (
-                    <Button
-                      className="mt-8"
-                      disabled={isCompletingLesson}
-                      onClick={handleLessonComplete}
-                      size="lg"
-                      type="button"
-                    >
-                      {isCompletingLesson ? "Salvando..." : "Concluir esta etapa"}
-                    </Button>
-                  )}
-                </section>
-              ) : contentType === "slides" || contentType === "library" ? (
+              {(activeLesson.contentType === "slides" || activeLesson.contentType === "library") ? (
                 <GondwanaEditorialPlayer
                   activeLesson={activeLesson}
                   hasCompletedActiveLesson={hasCompletedActiveLesson}
@@ -216,32 +173,37 @@ export function GondwanaLearningExperience() {
                 />
               )}
 
-              {/* ── Materials section (hide for info type with no material) ── */}
-              {activeLesson.material && (
-                <section className="gondwana-card p-5 sm:p-6">
-                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <h2 className="font-display text-2xl">Materiais complementares</h2>
-                      <p className="mt-2 text-muted-foreground">
-                        Baixe o conteúdo de apoio para <span className="font-semibold text-foreground">{activeLesson.material}</span>.
-                      </p>
-                    </div>
-                    <Button size="lg" type="button" variant="outline">
-                      <Download className="h-4 w-4" />
-                      Baixar PDF
-                    </Button>
+              <section className="gondwana-card p-5 sm:p-6">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <h2 className="font-display text-2xl">Materiais complementares</h2>
+                    <p className="mt-2 text-muted-foreground">
+                      Baixe o conteúdo de apoio para <span className="font-semibold text-foreground">{activeLesson.material}</span>.
+                    </p>
                   </div>
-                </section>
-              )}
+                  <Button size="lg" type="button" variant="outline">
+                    <Download className="h-4 w-4" />
+                    Baixar PDF
+                  </Button>
+                </div>
+              </section>
 
               <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="gondwana-card p-5 sm:p-6">
                   <h2 className="font-display text-2xl">Regras de progressão</h2>
                   <p className="mt-2 text-muted-foreground">
-                    {progressLabel}
+                    {activeLesson.contentType === "slides" || activeLesson.contentType === "library"
+                      ? "Navegue por todas as páginas para salvar a aula e desbloquear o próximo passo."
+                      : "Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo."}
                   </p>
                   <div className="mt-4 module-chip">
-                    {statusLabel}
+                    {isCompletingLesson
+                      ? "Salvando progresso..."
+                      : hasCompletedActiveLesson
+                        ? "Aula atual concluída"
+                        : activeLesson.contentType === "slides" || activeLesson.contentType === "library"
+                          ? "Navegue por todas as páginas"
+                          : "Assista até o último segundo"}
                   </div>
                 </div>
 
@@ -254,7 +216,7 @@ export function GondwanaLearningExperience() {
                     type="button"
                     variant="next"
                   >
-                    Próximo
+                    Próximo Vídeo
                     <ChevronRight className="h-5 w-5" />
                   </Button>
                 ) : (
