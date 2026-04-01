@@ -8,6 +8,7 @@ import { toast } from "@/hooks/use-toast";
 
 import { GondwanaSidebar } from "./GondwanaSidebar";
 import { GondwanaVideoPlayer } from "./GondwanaVideoPlayer";
+import { GondwanaEditorialPlayer } from "./GondwanaEditorialPlayer";
 import {
   firstLesson,
   flattenedLessons,
@@ -156,12 +157,21 @@ export function GondwanaLearningExperience() {
                 </div>
               </header>
 
-              <GondwanaVideoPlayer
-                activeLesson={activeLesson}
-                hasCompletedActiveLesson={hasCompletedActiveLesson}
-                isCompletingLesson={isCompletingLesson}
-                onLessonEnd={handleLessonComplete}
-              />
+              {(activeLesson.contentType === "slides" || activeLesson.contentType === "library") ? (
+                <GondwanaEditorialPlayer
+                  activeLesson={activeLesson}
+                  hasCompletedActiveLesson={hasCompletedActiveLesson}
+                  isCompletingLesson={isCompletingLesson}
+                  onAllViewed={handleLessonComplete}
+                />
+              ) : (
+                <GondwanaVideoPlayer
+                  activeLesson={activeLesson}
+                  hasCompletedActiveLesson={hasCompletedActiveLesson}
+                  isCompletingLesson={isCompletingLesson}
+                  onLessonEnd={handleLessonComplete}
+                />
+              )}
 
               <section className="gondwana-card p-5 sm:p-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -182,14 +192,18 @@ export function GondwanaLearningExperience() {
                 <div className="gondwana-card p-5 sm:p-6">
                   <h2 className="font-display text-2xl">Regras de progressão</h2>
                   <p className="mt-2 text-muted-foreground">
-                    Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo.
+                    {activeLesson.contentType === "slides" || activeLesson.contentType === "library"
+                      ? "Navegue por todas as páginas para salvar a aula e desbloquear o próximo passo."
+                      : "Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo."}
                   </p>
                   <div className="mt-4 module-chip">
                     {isCompletingLesson
                       ? "Salvando progresso..."
                       : hasCompletedActiveLesson
                         ? "Aula atual concluída"
-                        : "Assista até o último segundo"}
+                        : activeLesson.contentType === "slides" || activeLesson.contentType === "library"
+                          ? "Navegue por todas as páginas"
+                          : "Assista até o último segundo"}
                   </div>
                 </div>
 
