@@ -1,4 +1,4 @@
-export type LessonContentType = "video" | "slides" | "library";
+export type LessonContentType = "video" | "slides" | "library" | "info";
 
 export type LibraryDocument = {
   id: string;
@@ -37,10 +37,155 @@ export type FlattenedLesson = Lesson & {
   globalIndex: number;
 };
 
+/** Convert Google Drive file URL to embeddable preview URL */
+const driveEmbed = (fileId: string) =>
+  `https://drive.google.com/file/d/${fileId}/preview`;
+
+/** Convert Google Slides URL to embeddable URL */
+const slidesEmbed = (presentationId: string) =>
+  `https://docs.google.com/presentation/d/${presentationId}/embed?start=false&loop=false&delayms=3000`;
+
 export const modules: Module[] = [
   {
+    id: "embarque",
+    title: "Módulo 1 — Ritual de Embarque",
+    summary: "Acolhimento, cultura e embarque na jornada.",
+    lessons: [
+      {
+        id: "welcome",
+        title: "Boas-vindas",
+        description:
+          "Que alegria ter você aqui. Este é o primeiro passo da sua jornada na Gondwana — um momento de acolhimento e pertencimento.",
+        material: "",
+        duration: "01:00",
+        contentType: "info",
+      },
+      {
+        id: "manifesto",
+        title: "Manifesto",
+        description:
+          "Antes de tudo, queremos que você sinta quem somos. Assista ao nosso manifesto e conecte-se ao propósito coletivo.",
+        material: "manifesto-gondwana.pdf",
+        duration: "08:32",
+        contentType: "video",
+      },
+      {
+        id: "institucional",
+        title: "Apresentação Institucional",
+        description:
+          "Que bom ter você na Gondwana! Conheça a apresentação institucional completa.",
+        material: "apresentacao-institucional.pdf",
+        duration: "15:00",
+        contentType: "slides",
+        embedUrl: driveEmbed("1rBv_EXea2pKh8BQWt3lIgMLD_JHhUD7F"),
+        totalPages: 30,
+      },
+      {
+        id: "documentacao",
+        title: "Documentação Formal",
+        description:
+          "Existem documentos obrigatórios que precisam da sua ciência. Acesse a área de documentos para revisar e assinar.",
+        material: "",
+        duration: "05:00",
+        contentType: "info",
+      },
+      {
+        id: "impressos",
+        title: "Impressos Fundamentais",
+        description:
+          "Materiais que contam nossa história e nosso impacto. Navegue por cada publicação.",
+        material: "impressos-gondwana.pdf",
+        duration: "20:00",
+        contentType: "library",
+        libraryDocuments: [
+          {
+            id: "livro-alma",
+            title: "Livro da Alma",
+            embedUrl: driveEmbed("1lHMABW4VD_Yq6W-9VcjMiL2zYlshImEN"),
+            totalPages: 40,
+          },
+          {
+            id: "revista-andanca",
+            title: "Revista Andança",
+            embedUrl: driveEmbed("1HFqw69nF5RlENYOIirF_7tUsnNpZgRl8"),
+            totalPages: 30,
+          },
+          {
+            id: "relatorio-impacto",
+            title: "Relatório de Impacto",
+            embedUrl: driveEmbed("1aWpZHtYhYtz-RnYPxKnoBfG5QGtcsKyX"),
+            totalPages: 25,
+          },
+          {
+            id: "brochure",
+            title: "Brochure",
+            embedUrl: driveEmbed("1KRsYi5jxxYgsAoZ943UJeKF8r_28ZXkL"),
+            totalPages: 15,
+          },
+        ],
+      },
+      {
+        id: "rh",
+        title: "RH",
+        description:
+          "Sessão administrativa — acordos e cultura interna. Navegue pelos documentos essenciais de RH.",
+        material: "rh-gondwana.pdf",
+        duration: "15:00",
+        contentType: "library",
+        libraryDocuments: [
+          {
+            id: "acordos-casa-gond",
+            title: "Acordos Casa Gond",
+            embedUrl: driveEmbed("1nosArpG_B4hx83bg3_uqrXgT-pVbm9oe"),
+            totalPages: 10,
+          },
+          {
+            id: "cultura-home-office",
+            title: "Cultura Home Office",
+            embedUrl: driveEmbed("18dCuPN2sgJh32ytCGPAY_euWBsMy1X4v"),
+            totalPages: 10,
+          },
+          {
+            id: "acordos-gondwana",
+            title: "Acordos Gondwana Brasil",
+            embedUrl: driveEmbed("1G1JVa0-p7BCdvMDV1ik5P1UTKRQtbXfI"),
+            totalPages: 15,
+          },
+          {
+            id: "apresentacao-rh",
+            title: "Apresentação RH",
+            embedUrl: slidesEmbed("15Er0RLI6D6fa1PEYP4KtN6nouhXupq2dXTzdmDIvpE8"),
+            totalPages: 20,
+          },
+        ],
+      },
+      {
+        id: "canais",
+        title: "Canais de Comunicação",
+        description:
+          "Onde falamos, como falamos e qual canal usar. Conheça nossos canais internos.",
+        material: "canais-comunicacao.pdf",
+        duration: "10:00",
+        contentType: "slides",
+        embedUrl: slidesEmbed("1fCjiIJsjXA7q8z1A6yL5ANEttaBLVKEvwJ1m8JwT1FI"),
+        totalPages: 15,
+      },
+      {
+        id: "panorama",
+        title: "Panorama Geral",
+        description:
+          "Agora você oficialmente embarcou. Veja o panorama completo da sua jornada.",
+        material: "panorama-geral.pdf",
+        duration: "10:00",
+        contentType: "slides",
+        embedUrl: slidesEmbed("14GW6a8EXsPLZzk1B0CYCtd2CM5pptD52"),
+        totalPages: 10,
+      },
+    ],
+  },
+  {
     id: "gondwana",
-    title: "Módulo Gondwana",
+    title: "Módulo 2 — Fundamentos Gondwana",
     summary: "Cultura, posicionamento e os fundamentos da jornada.",
     lessons: [
       {
@@ -63,7 +208,7 @@ export const modules: Module[] = [
   },
   {
     id: "tools",
-    title: "Módulo Ferramentas",
+    title: "Módulo 3 — Ferramentas",
     summary: "Rituais, ferramentas e fluência operacional para execução diária.",
     lessons: [
       {
@@ -86,7 +231,7 @@ export const modules: Module[] = [
   },
   {
     id: "sales",
-    title: "Módulo Vendas",
+    title: "Módulo 4 — Vendas",
     summary: "Cadência comercial, tratamento de objeções e confiança no fechamento.",
     lessons: [
       {
@@ -108,6 +253,9 @@ export const modules: Module[] = [
     ],
   },
 ];
+
+/** IDs of all lessons in the Ritual de Embarque module */
+export const EMBARQUE_LESSON_IDS = modules[0].lessons.map((l) => l.id);
 
 export const flattenedLessons: FlattenedLesson[] = modules
   .flatMap((module) =>

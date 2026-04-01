@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
   LockKeyhole,
@@ -6,7 +5,6 @@ import {
 } from "lucide-react";
 
 import { firstLesson, type FlattenedLesson, type Module } from "./gondwana-data";
-import { ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
 
 type GondwanaSidebarProps = {
   modules: Module[];
@@ -16,8 +14,6 @@ type GondwanaSidebarProps = {
   progressPercentage: number;
   isUnlocked: (lessonIndex: number) => boolean;
   onLessonSelect: (lessonId: string, lessonIndex: number) => void;
-  onboardingProgress: Set<string>;
-  isOnboardingComplete: boolean;
 };
 
 export function GondwanaSidebar({
@@ -28,11 +24,7 @@ export function GondwanaSidebar({
   progressPercentage,
   isUnlocked,
   onLessonSelect,
-  onboardingProgress,
-  isOnboardingComplete,
 }: GondwanaSidebarProps) {
-  const navigate = useNavigate();
-
   return (
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <div className="flex items-start justify-between gap-3">
@@ -47,127 +39,87 @@ export function GondwanaSidebar({
       </div>
 
       <div className="mt-6 space-y-5">
-        {/* ── Module 0 — Ritual de Embarque ── */}
-        <div className="gondwana-card p-3">
-          <div className="px-1 pb-3">
-            <h3 className="font-display text-lg">Módulo 0 — Ritual de Embarque</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Acolhimento, cultura e embarque na jornada.
-            </p>
-          </div>
-          <div className="space-y-2">
-            {ONBOARDING_STEPS.map((step) => {
-              const stepDone = onboardingProgress.has(step.id);
-              return (
-                <button
-                  key={step.id}
-                  className="lesson-row"
-                  data-state={stepDone ? "completed" : "available"}
-                  onClick={() => navigate("/onboarding")}
-                  type="button"
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${
-                      stepDone
-                        ? "bg-success/15 text-success"
-                        : "bg-primary/10 text-primary"
-                    }`}
-                  >
-                    {stepDone ? (
-                      <CheckCircle2 className="h-5 w-5" />
-                    ) : (
-                      <span className="text-base">{step.icon}</span>
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-foreground">
-                      {step.title}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Passo {step.number}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {modules.map((module) => {
+          // Check if at least one lesson in this module is unlocked
+          const isModuleAccessible = module.lessons.some((lesson) => {
+            const meta = lessonsById.get(lesson.id) ?? firstLesson;
+            return isUnlocked(meta.globalIndex);
+          });
 
-        {/* ── Regular modules ── */}
-        {modules.map((module) => (
-          <div
-            key={module.id}
-            className={`gondwana-card p-3 transition-all duration-300 ${
-              !isOnboardingComplete ? "opacity-40" : ""
-            }`}
-          >
-            <div className="px-1 pb-3">
-              <div className="flex items-center gap-2">
-                <h3 className="font-display text-lg">{module.title}</h3>
-                {!isOnboardingComplete && (
-                  <LockKeyhole className="h-4 w-4 text-muted-foreground" />
-                )}
+          return (
+            <div
+              key={module.id}
+              className={`gondwana-card p-3 transition-all duration-300 ${
+                !isModuleAccessible ? "opacity-40" : ""
+              }`}
+            >
+              <div className="px-1 pb-3">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-display text-lg">{module.title}</h3>
+                  {!isModuleAccessible && (
+                    <LockKeyhole className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
-            </div>
-            <div className="space-y-2">
-              {module.lessons.map((lesson) => {
-                const lessonMeta = lessonsById.get(lesson.id) ?? firstLesson;
-                const lessonCompleted = completedLessonSet.has(lesson.id);
-                const lessonLocked =
-                  !isOnboardingComplete || !isUnlocked(lessonMeta.globalIndex);
-                const lessonCurrent = activeLessonId === lesson.id;
+              <div className="space-y-2">
+                {module.lessons.map((lesson) => {
+                  const lessonMeta = lessonsById.get(lesson.id) ?? firstLesson;
+                  const lessonCompleted = completedLessonSet.has(lesson.id);
+                  const lessonLocked = !isUnlocked(lessonMeta.globalIndex);
+                  const lessonCurrent = activeLessonId === lesson.id;
 
-                return (
-                  <button
-                    key={lesson.id}
-                    className="lesson-row"
-                    data-state={
-                      lessonLocked
-                        ? "locked"
-                        : lessonCurrent
-                          ? "current"
-                          : lessonCompleted
-                            ? "completed"
-                            : "available"
-                    }
-                    disabled={lessonLocked}
-                    onClick={() =>
-                      onLessonSelect(lesson.id, lessonMeta.globalIndex)
-                    }
-                    type="button"
-                  >
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${
-                        lessonCompleted
-                          ? "bg-success/15 text-success"
-                          : lessonLocked
-                            ? "bg-muted/40 text-muted-foreground"
-                            : "bg-primary/10 text-primary"
-                      }`}
+                  return (
+                    <button
+                      key={lesson.id}
+                      className="lesson-row"
+                      data-state={
+                        lessonLocked
+                          ? "locked"
+                          : lessonCurrent
+                            ? "current"
+                            : lessonCompleted
+                              ? "completed"
+                              : "available"
+                      }
+                      disabled={lessonLocked}
+                      onClick={() =>
+                        onLessonSelect(lesson.id, lessonMeta.globalIndex)
+                      }
+                      type="button"
                     >
-                      {lessonCompleted ? (
-                        <CheckCircle2 className="h-5 w-5" />
-                      ) : lessonLocked ? (
-                        <LockKeyhole className="h-5 w-5" />
-                      ) : (
-                        <PlayCircle className="h-5 w-5" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-foreground">
-                        {lesson.title}
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${
+                          lessonCompleted
+                            ? "bg-success/15 text-success"
+                            : lessonLocked
+                              ? "bg-muted/40 text-muted-foreground"
+                              : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {lessonCompleted ? (
+                          <CheckCircle2 className="h-5 w-5" />
+                        ) : lessonLocked ? (
+                          <LockKeyhole className="h-5 w-5" />
+                        ) : (
+                          <PlayCircle className="h-5 w-5" />
+                        )}
                       </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {lesson.duration}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-foreground">
+                          {lesson.title}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {lesson.duration}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </aside>
   );
