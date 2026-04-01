@@ -3,9 +3,10 @@ import { ONBOARDING_STEPS } from "./onboarding-data";
 type Props = {
   currentStep: number;
   completedSteps: Set<string>;
+  onStepSelect?: (stepNumber: number) => void;
 };
 
-export function OnboardingProgressBar({ currentStep, completedSteps }: Props) {
+export function OnboardingProgressBar({ currentStep, completedSteps, onStepSelect }: Props) {
   const percentage = Math.round((completedSteps.size / ONBOARDING_STEPS.length) * 100);
 
   return (
@@ -25,20 +26,30 @@ export function OnboardingProgressBar({ currentStep, completedSteps }: Props) {
             style={{ width: `${percentage}%` }}
           />
         </div>
-        {/* Step indicators */}
+        {/* Step indicators — clickable for completed steps */}
         <div className="mt-2 flex gap-1">
-          {ONBOARDING_STEPS.map((step) => (
-            <div
-              key={step.id}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
-                completedSteps.has(step.id)
-                  ? "bg-primary"
-                  : step.number === currentStep
-                    ? "bg-primary/40"
-                    : "bg-muted"
-              }`}
-            />
-          ))}
+          {ONBOARDING_STEPS.map((step) => {
+            const isDone = completedSteps.has(step.id);
+            const isCurrent = step.number === currentStep;
+            const canNavigate = onStepSelect && (isDone || isCurrent);
+
+            return (
+              <button
+                key={step.id}
+                type="button"
+                disabled={!canNavigate}
+                onClick={() => canNavigate && onStepSelect(step.number)}
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+                  isDone
+                    ? "bg-primary cursor-pointer hover:bg-primary/80"
+                    : isCurrent
+                      ? "bg-primary/40"
+                      : "bg-muted"
+                }`}
+                title={`${step.title} — Passo ${step.number}`}
+              />
+            );
+          })}
         </div>
       </div>
     </div>
