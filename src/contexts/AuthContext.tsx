@@ -22,6 +22,7 @@ import {
 } from "firebase/firestore";
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
+import { EMBARQUE_LESSON_IDS } from "@/components/gondwana/gondwana-data";
 
 type AuthProfile = {
   id: string;
@@ -52,10 +53,12 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const getUserDocumentReference = (userId: string) => doc(firebaseDb, "users", userId);
 
-const normalizeCompletedLessons = (value: unknown) =>
+const normalizeStringArray = (value: unknown) =>
   Array.isArray(value)
-    ? value.filter((lessonId): lessonId is string => typeof lessonId === "string")
+    ? value.filter((v): v is string => typeof v === "string")
     : [];
+
+const embarqueSet = new Set(EMBARQUE_LESSON_IDS);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -105,8 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const data = snapshot.data() as UserDocument;
-        setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
-        setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
+        setCompletedLessons(normalizeStringArray(data.completedLessons));
+        setOnboardingProgress(normalizeStringArray(data.onboardingProgress));
         setIsProfileLoading(false);
       },
       () => {
@@ -134,13 +137,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const completeLesson = useCallback(async (lessonId: string) => {
     if (!user) return;
 
-    await updateDoc(getUserDocumentReference(user.uid), {
+    const ref = getUserDocumentReference(user.uid);
+    const updates: Record<string, unknown> = {
       completedLessons: arrayUnion(lessonId),
-    });
+    };
+
+    // Keep onboardingProgress in sync for embarque lessons (backward compat)
+    if (embarqueSet.has(lessonId)) {
+      updates.onboardingProgress = arrayUnion(lessonId);
+    }
+
+    await updateDoc(ref, updates);
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
-  const isOnboardingComplete = onboardingProgress.length >= 8;
+
+  // Onboarding is complete if all embarque lessons are in completedLessons
+  // OR if old onboardingProgress has all 8 (backward compat)
+  const isOnboardingComplete = useMemo(() => {
+    const completedSet = new Set(completedLessons);
+    const allEmbarqueDone = EMBARQUE_LESSON_IDS.every((id) => completedSet.has(id));
+    return allEmbarqueDone || onboardingProgress.length >= EMBARQUE_LESSON_IDS.length;
+  }, [completedLessons, onboardingProgress]);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
