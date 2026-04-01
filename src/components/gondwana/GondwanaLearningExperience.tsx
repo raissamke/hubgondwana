@@ -8,6 +8,7 @@ import { toast } from "@/hooks/use-toast";
 
 import { GondwanaSidebar } from "./GondwanaSidebar";
 import { GondwanaVideoPlayer } from "./GondwanaVideoPlayer";
+import { GondwanaEditorialPlayer } from "./GondwanaEditorialPlayer";
 import {
   firstLesson,
   flattenedLessons,
