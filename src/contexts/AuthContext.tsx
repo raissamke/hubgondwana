@@ -22,6 +22,7 @@ import {
 } from "firebase/firestore";
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
+import { EMBARQUE_LESSON_IDS } from "@/components/gondwana/gondwana-data";
 
 type AuthProfile = {
   id: string;
@@ -140,7 +141,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
-  const isOnboardingComplete = onboardingProgress.length >= 8;
+
+  // Onboarding is complete when ALL embarque lesson IDs are in completedLessons
+  const isOnboardingComplete = useMemo(() => {
+    const set = new Set(completedLessons);
+    return EMBARQUE_LESSON_IDS.every((id) => set.has(id));
+  }, [completedLessons]);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
