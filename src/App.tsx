@@ -13,6 +13,8 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
 import Platform from "./pages/Platform";
+import Profile from "./pages/Profile";
+import Team from "./pages/Team";
 
 const App = () => (
   <TooltipProvider>
