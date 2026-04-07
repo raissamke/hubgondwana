@@ -25,6 +25,20 @@ export function HubNavbar() {
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <Button asChild size="sm" variant="ghost">
+            <Link to="/tripulacao">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Tripulação</span>
+            </Link>
+          </Button>
+
+          <Button asChild size="sm" variant="ghost">
+            <Link to="/perfil">
+              <UserCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Meu Perfil</span>
+            </Link>
+          </Button>
+
           {isAdmin && (
             <Button asChild size="sm" variant="ghost">
               <Link to="/admin">
