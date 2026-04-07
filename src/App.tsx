@@ -30,6 +30,9 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/platform" element={<Platform />} />
             <Route path="/documentos" element={<Documents />} />
+            <Route path="/tripulacao" element={<Team />} />
+            <Route path="/perfil" element={<Profile />} />
+            <Route path="/perfil/:userId" element={<Profile />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
