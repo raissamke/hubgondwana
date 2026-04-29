@@ -9,8 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { totalLessons } from "@/components/gondwana/gondwana-data";
 import { HubNavbar } from "@/components/hub/HubNavbar";
-
-const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
+import { isAdminEmail } from "@/lib/admins";
 
 type UserRecord = {
   id: string;
