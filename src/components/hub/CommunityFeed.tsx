@@ -232,7 +232,7 @@ export function CommunityFeed() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedPost, setExpandedPost] = useState<string | null>(null);
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
     const q = query(
