@@ -57,7 +57,7 @@ type Comment = {
   createdAt: Timestamp | null;
 };
 
-const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
+import { isAdminEmail } from "@/lib/admins";
 
 function timeAgo(ts: Timestamp | null): string {
   if (!ts) return "agora";
