@@ -57,7 +57,7 @@ type Comment = {
   createdAt: Timestamp | null;
 };
 
-const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
+import { isAdminEmail } from "@/lib/admins";
 
 function timeAgo(ts: Timestamp | null): string {
   if (!ts) return "agora";
@@ -232,7 +232,7 @@ export function CommunityFeed() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedPost, setExpandedPost] = useState<string | null>(null);
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
     const q = query(

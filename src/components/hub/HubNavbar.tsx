@@ -4,14 +4,13 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import gondwanaIcon from "@/assets/gondwana-icon.png";
-
-const ADMIN_EMAIL = "marketing@gondwanabrasil.com.br";
+import { isAdminEmail } from "@/lib/admins";
 
 export function HubNavbar() {
   const { profile, user, signOutUser } = useAuth();
   const location = useLocation();
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(user?.email);
   const firstName = profile?.name?.split(" ")[0] ?? "Usuário";
 
   return (
