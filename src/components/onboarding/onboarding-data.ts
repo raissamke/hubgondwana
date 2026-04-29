@@ -117,26 +117,20 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     icon: "🏢",
     libraryItems: [
       {
-        id: "acordos-casa-gond",
-        title: "Acordos Casa Gond",
+        id: "cultura-home-office",
+        title: "Cultura Home Office",
         embedUrl: driveEmbed("1nosArpG_B4hx83bg3_uqrXgT-pVbm9oe"),
         totalPages: 10,
       },
       {
-        id: "cultura-home-office",
-        title: "Cultura Home Office",
+        id: "acordos-equipe-gondwana",
+        title: "Acordos Equipe Gondwana",
         embedUrl: driveEmbed("18dCuPN2sgJh32ytCGPAY_euWBsMy1X4v"),
         totalPages: 10,
       },
       {
-        id: "acordos-gondwana",
-        title: "Acordos Gondwana Brasil",
-        embedUrl: driveEmbed("1G1JVa0-p7BCdvMDV1ik5P1UTKRQtbXfI"),
-        totalPages: 15,
-      },
-      {
-        id: "apresentacao-rh",
-        title: "Apresentação RH",
+        id: "beneficios-procedimentos",
+        title: "Benefícios & Procedimentos",
         embedUrl: slidesEmbed("15Er0RLI6D6fa1PEYP4KtN6nouhXupq2dXTzdmDIvpE8"),
         totalPages: 20,
       },
