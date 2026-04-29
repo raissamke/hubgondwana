@@ -117,10 +117,10 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     icon: "🏢",
     libraryItems: [
       {
-        id: "cultura-home-office",
-        title: "Cultura Home Office",
-        embedUrl: driveEmbed("1nosArpG_B4hx83bg3_uqrXgT-pVbm9oe"),
-        totalPages: 10,
+        id: "canais-comunicacao",
+        title: "Canais de Comunicação",
+        embedUrl: slidesEmbed("1fCjiIJsjXA7q8z1A6yL5ANEttaBLVKEvwJ1m8JwT1FI"),
+        totalPages: 15,
       },
       {
         id: "acordos-equipe-gondwana",
@@ -137,18 +137,8 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     ],
   },
   {
-    id: "canais",
-    number: 7,
-    title: "Canais de Comunicação",
-    subtitle: "Onde falamos, como falamos e qual canal usar.",
-    type: "slides",
-    icon: "💬",
-    embedUrl: slidesEmbed("1fCjiIJsjXA7q8z1A6yL5ANEttaBLVKEvwJ1m8JwT1FI"),
-    totalPages: 15,
-  },
-  {
     id: "panorama",
-    number: 8,
+    number: 7,
     title: "Panorama Geral",
     subtitle: "Agora você oficialmente embarcou.",
     type: "completion",
