@@ -117,10 +117,10 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     icon: "🏢",
     libraryItems: [
       {
-        id: "canais-comunicacao",
-        title: "Canais de Comunicação",
-        embedUrl: slidesEmbed("1fCjiIJsjXA7q8z1A6yL5ANEttaBLVKEvwJ1m8JwT1FI"),
-        totalPages: 15,
+        id: "cultura-home-office",
+        title: "Cultura Home Office",
+        embedUrl: driveEmbed("1nosArpG_B4hx83bg3_uqrXgT-pVbm9oe"),
+        totalPages: 10,
       },
       {
         id: "acordos-equipe-gondwana",
