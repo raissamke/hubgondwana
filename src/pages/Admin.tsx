@@ -23,7 +23,7 @@ export default function Admin() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [isFetching, setIsFetching] = useState(true);
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
     if (!isAdmin) return;
