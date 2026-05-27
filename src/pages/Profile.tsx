@@ -147,12 +147,15 @@ export default function Profile() {
           )}
           {isOwnProfile && editing && (
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
-                <X className="h-4 w-4" />
-              </Button>
+              {!isFirstAccess && (
+                <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
               <Button size="sm" className="gap-1.5" onClick={() => void handleSave()} disabled={saving}>
                 <Save className="h-3.5 w-3.5" /> {saving ? "Salvando…" : "Salvar"}
               </Button>
+
             </div>
           )}
         </div>
