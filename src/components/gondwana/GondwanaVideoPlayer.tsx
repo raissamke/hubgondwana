@@ -1,5 +1,7 @@
-import { BookOpen, LoaderCircle, PlayCircle } from "lucide-react";
+import { BookOpen, LoaderCircle, PlayCircle, CheckCircle2 } from "lucide-react";
 import YouTube from "react-youtube";
+import { Button } from "@/components/ui/button";
+
 
 import type { FlattenedLesson } from "./gondwana-data";
 
