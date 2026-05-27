@@ -65,7 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
-  const [isProfileComplete, setIsProfileComplete] = useState(false);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [onboardingTotal, setOnboardingTotal] = useState<number>(DEFAULT_ONBOARDING.length);
