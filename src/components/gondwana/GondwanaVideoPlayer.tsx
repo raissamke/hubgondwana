@@ -99,7 +99,9 @@ export function GondwanaVideoPlayer({
               </>
             )}
           </div>
+          )}
         </div>
+
       </div>
     </section>
   );
