@@ -126,7 +126,7 @@ export function GondwanaLearningExperience() {
         <section className="gondwana-shell p-4 sm:p-6" onMouseMove={handlePointerMove}>
           <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
             <GondwanaSidebar
-              activeLessonId={activeLessonId}
+              activeLessonId={effectiveActiveId}
               completedLessonSet={completedLessonSet}
               isUnlocked={isUnlocked}
               lessonsById={lessonsById}
