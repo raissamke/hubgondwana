@@ -1,6 +1,9 @@
-import { flattenedLessons } from "./gondwana-data";
+import type { FlattenedLesson } from "./gondwana-data";
 
-export const getCompletedTrailCount = (completedLessonIds: string[]) => {
+export const getCompletedTrailCount = (
+  completedLessonIds: string[],
+  flattenedLessons: FlattenedLesson[],
+) => {
   const completedLessonSet = new Set(completedLessonIds);
   let completedTrailCount = 0;
 

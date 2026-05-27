@@ -4,7 +4,7 @@ import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
 import { OnboardingProgressBar } from "@/components/onboarding/OnboardingProgressBar";
-import { ONBOARDING_STEPS, TOTAL_ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
+import { useOnboardingSteps } from "@/hooks/useOnboardingSteps";
 
 import { StepWelcome } from "@/components/onboarding/steps/StepWelcome";
 import { StepVideo } from "@/components/onboarding/steps/StepVideo";
@@ -16,17 +16,17 @@ import { toast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
   const { user, onboardingProgress } = useAuth();
+  const { steps, total, isLoading } = useOnboardingSteps();
   const completedSteps = useMemo(() => new Set(onboardingProgress), [onboardingProgress]);
 
-  // Start at the first incomplete step, or step 1 if all done (free access)
-  const firstIncompleteIndex = ONBOARDING_STEPS.findIndex(
+  const firstIncompleteIndex = steps.findIndex(
     (s) => !completedSteps.has(s.id)
   );
   const [currentStepNumber, setCurrentStepNumber] = useState(
     firstIncompleteIndex === -1 ? 1 : firstIncompleteIndex + 1
   );
 
-  const currentStep = ONBOARDING_STEPS[currentStepNumber - 1];
+  const currentStep = steps[currentStepNumber - 1];
 
   const handleStepComplete = useCallback(async () => {
     if (!user || !currentStep) return;
@@ -40,8 +40,7 @@ export default function Onboarding() {
         });
       }
 
-      // Advance to next step if available
-      if (currentStepNumber < TOTAL_ONBOARDING_STEPS) {
+      if (currentStepNumber < total) {
         setCurrentStepNumber((prev) => prev + 1);
       }
     } catch {
@@ -50,12 +49,22 @@ export default function Onboarding() {
         description: "Tente novamente.",
       });
     }
-  }, [user, currentStep, currentStepNumber, completedSteps]);
+  }, [user, currentStep, currentStepNumber, completedSteps, total]);
 
-  // Allow navigating to any completed step or the next available one
   const handleStepSelect = useCallback((stepNumber: number) => {
     setCurrentStepNumber(stepNumber);
   }, []);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <HubNavbar />
+        <main className="container py-10 text-center text-muted-foreground">
+          Carregando onboarding…
+        </main>
+      </div>
+    );
+  }
 
   if (!currentStep) return null;
 
@@ -116,6 +125,7 @@ export default function Onboarding() {
         currentStep={currentStepNumber}
         completedSteps={completedSteps}
         onStepSelect={handleStepSelect}
+        steps={steps}
       />
       <main className="container max-w-5xl py-10">
         {renderStep()}
