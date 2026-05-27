@@ -6,15 +6,13 @@ export const getCompletedTrailCount = (
   lessons: FlattenedLesson[] = defaultFlattenedLessons,
 ) => {
   const completedLessonSet = new Set(completedLessonIds);
-  let completedTrailCount = 0;
-
+  let count = 0;
   for (const lesson of lessons) {
-    if (!completedLessonSet.has(lesson.id)) break;
-    completedTrailCount += 1;
+    if (completedLessonSet.has(lesson.id)) count += 1;
   }
-
-  return completedTrailCount;
+  return count;
 };
 
-export const isLessonUnlocked = (lessonIndex: number, completedTrailCount: number) =>
-  lessonIndex <= completedTrailCount;
+// Aulas não são mais sequenciais: qualquer aula pode ser acessada
+// (desde que o onboarding esteja concluído, controlado em outra camada).
+export const isLessonUnlocked = (_lessonIndex: number, _completedTrailCount: number) => true;

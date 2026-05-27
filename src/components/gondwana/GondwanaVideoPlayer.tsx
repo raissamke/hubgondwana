@@ -70,37 +70,30 @@ export function GondwanaVideoPlayer({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            {activeLesson.videoEmbedUrl
-              ? "Assista ao vídeo e clique em concluir para liberar a próxima aula."
-              : "O vídeo deve ser assistido até o final para desbloquear a próxima aula e salvar seu progresso."}
+            Assista no seu ritmo e marque como concluída para registrar seu progresso.
           </p>
-          {activeLesson.videoEmbedUrl && !hasCompletedActiveLesson ? (
+          {!hasCompletedActiveLesson ? (
             <Button size="sm" onClick={onLessonEnd} disabled={isCompletingLesson}>
-              <CheckCircle2 className="h-4 w-4" />
-              Marcar como concluída
+              {isCompletingLesson ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Marcar como concluída
+                </>
+              )}
             </Button>
           ) : (
-          <div className="module-chip w-fit">
-
-            {isCompletingLesson ? (
-              <>
-                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-                Salvando progresso
-              </>
-            ) : hasCompletedActiveLesson ? (
-              <>
-                <PlayCircle className="h-3.5 w-3.5" />
-                Aula concluída
-              </>
-            ) : (
-              <>
-                <PlayCircle className="h-3.5 w-3.5" />
-                Desbloqueie ao final do vídeo
-              </>
-            )}
-          </div>
+            <div className="module-chip w-fit">
+              <PlayCircle className="h-3.5 w-3.5" />
+              Aula concluída
+            </div>
           )}
         </div>
+
 
       </div>
     </section>
