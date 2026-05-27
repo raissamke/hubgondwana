@@ -87,7 +87,6 @@ export function GondwanaLearningExperience() {
     isLessonUnlocked(lessonIndex, completedCount);
 
   const handleLessonSelect = (lessonId: string, lessonIndex: number) => {
-    if (!isOnboardingComplete) return;
     if (!isUnlocked(lessonIndex)) return;
     setActiveLessonId(lessonId);
   };
