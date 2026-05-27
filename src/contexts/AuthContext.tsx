@@ -177,8 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signOutUser,
     completeLesson,
-    isProfileComplete,
-  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, isProfileComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
 
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
