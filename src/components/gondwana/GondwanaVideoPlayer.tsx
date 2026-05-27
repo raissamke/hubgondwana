@@ -70,9 +70,18 @@ export function GondwanaVideoPlayer({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            O vídeo deve ser assistido até o final para desbloquear a próxima aula e salvar seu progresso.
+            {activeLesson.videoEmbedUrl
+              ? "Assista ao vídeo e clique em concluir para liberar a próxima aula."
+              : "O vídeo deve ser assistido até o final para desbloquear a próxima aula e salvar seu progresso."}
           </p>
+          {activeLesson.videoEmbedUrl && !hasCompletedActiveLesson ? (
+            <Button size="sm" onClick={onLessonEnd} disabled={isCompletingLesson}>
+              <CheckCircle2 className="h-4 w-4" />
+              Marcar como concluída
+            </Button>
+          ) : (
           <div className="module-chip w-fit">
+
             {isCompletingLesson ? (
               <>
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
