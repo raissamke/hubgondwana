@@ -15,6 +15,8 @@ export type Lesson = {
   duration: string;
   /** Defaults to "video" */
   contentType?: LessonContentType;
+  /** YouTube video id (for type "video"). If empty, a placeholder is used. */
+  videoId?: string;
   /** Embed URL for slides/PDF content */
   embedUrl?: string;
   /** Total pages for EditorialViewer */
