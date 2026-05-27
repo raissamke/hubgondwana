@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
-import { useContentModules } from "@/hooks/useContentModules";
+import { totalLessons } from "@/components/gondwana/gondwana-data";
 import { getCompletedTrailCount } from "@/components/gondwana/gondwana-progress";
 
 type CrewMember = {
@@ -21,7 +21,6 @@ function getStatus(coins: number): string {
 
 export function CrewRanking() {
   const { user } = useAuth();
-  const { flattenedLessons, totalLessons } = useContentModules();
   const [crew, setCrew] = useState<CrewMember[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,7 +33,7 @@ export function CrewRanking() {
         snap.docs.forEach((doc) => {
           const data = doc.data();
           const completedLessons = Array.isArray(data.completedLessons) ? data.completedLessons : [];
-          const trailCount = getCompletedTrailCount(completedLessons, flattenedLessons);
+          const trailCount = getCompletedTrailCount(completedLessons);
           const percent = totalLessons > 0 ? Math.round((trailCount / totalLessons) * 100) : 0;
 
           const fullName = data.name || data.email || "Tripulante";
@@ -55,7 +54,7 @@ export function CrewRanking() {
         setLoading(false);
       }
     })();
-  }, [flattenedLessons, totalLessons]);
+  }, []);
 
   if (loading) {
     return (

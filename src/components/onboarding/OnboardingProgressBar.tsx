@@ -1,15 +1,13 @@
-import type { OnboardingStep } from "./onboarding-data";
+import { ONBOARDING_STEPS } from "./onboarding-data";
 
 type Props = {
   currentStep: number;
   completedSteps: Set<string>;
   onStepSelect?: (stepNumber: number) => void;
-  steps: OnboardingStep[];
 };
 
-export function OnboardingProgressBar({ currentStep, completedSteps, onStepSelect, steps }: Props) {
-  const total = steps.length;
-  const percentage = total > 0 ? Math.round((completedSteps.size / total) * 100) : 0;
+export function OnboardingProgressBar({ currentStep, completedSteps, onStepSelect }: Props) {
+  const percentage = Math.round((completedSteps.size / ONBOARDING_STEPS.length) * 100);
 
   return (
     <div className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
@@ -19,7 +17,7 @@ export function OnboardingProgressBar({ currentStep, completedSteps, onStepSelec
             Ritual de Embarque
           </span>
           <span className="text-muted-foreground">
-            Passo {currentStep} de {total} · {percentage}%
+            Passo {currentStep} de {ONBOARDING_STEPS.length} · {percentage}%
           </span>
         </div>
         <div className="progress-track mt-2">
@@ -28,8 +26,9 @@ export function OnboardingProgressBar({ currentStep, completedSteps, onStepSelec
             style={{ width: `${percentage}%` }}
           />
         </div>
+        {/* Step indicators — clickable for completed steps */}
         <div className="mt-2 flex gap-1">
-          {steps.map((step) => {
+          {ONBOARDING_STEPS.map((step) => {
             const isDone = completedSteps.has(step.id);
             const isCurrent = step.number === currentStep;
             const canNavigate = onStepSelect && (isDone || isCurrent);

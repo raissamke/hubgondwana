@@ -5,8 +5,8 @@ import {
   PlayCircle,
 } from "lucide-react";
 
-import { type FlattenedLesson, type Module } from "./gondwana-data";
-import { useOnboardingSteps } from "@/hooks/useOnboardingSteps";
+import { firstLesson, type FlattenedLesson, type Module } from "./gondwana-data";
+import { ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
 
 type GondwanaSidebarProps = {
   modules: Module[];
@@ -32,7 +32,6 @@ export function GondwanaSidebar({
   isOnboardingComplete,
 }: GondwanaSidebarProps) {
   const navigate = useNavigate();
-  const { steps: onboardingSteps } = useOnboardingSteps();
 
   return (
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:overflow-y-auto">
@@ -57,7 +56,7 @@ export function GondwanaSidebar({
             </p>
           </div>
           <div className="space-y-2">
-            {onboardingSteps.map((step) => {
+            {ONBOARDING_STEPS.map((step) => {
               const stepDone = onboardingProgress.has(step.id);
               return (
                 <button
@@ -113,8 +112,7 @@ export function GondwanaSidebar({
             </div>
             <div className="space-y-2">
               {module.lessons.map((lesson) => {
-                const lessonMeta = lessonsById.get(lesson.id);
-                if (!lessonMeta) return null;
+                const lessonMeta = lessonsById.get(lesson.id) ?? firstLesson;
                 const lessonCompleted = completedLessonSet.has(lesson.id);
                 const lessonLocked =
                   !isOnboardingComplete || !isUnlocked(lessonMeta.globalIndex);

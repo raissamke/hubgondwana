@@ -20,10 +20,8 @@ import {
   setDoc,
   updateDoc,
 } from "firebase/firestore";
-import { collection } from "firebase/firestore";
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
-import { ONBOARDING_STEPS as DEFAULT_ONBOARDING } from "@/components/onboarding/onboarding-data";
 
 type AuthProfile = {
   id: string;
@@ -66,18 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
-  const [onboardingTotal, setOnboardingTotal] = useState<number>(DEFAULT_ONBOARDING.length);
-
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(firebaseDb, "onboarding_steps"),
-      (snapshot) => {
-        if (snapshot.size > 0) setOnboardingTotal(snapshot.size);
-        else setOnboardingTotal(DEFAULT_ONBOARDING.length);
-      },
-    );
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
@@ -154,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
-  const isOnboardingComplete = onboardingProgress.length >= onboardingTotal;
+  const isOnboardingComplete = onboardingProgress.length >= 8;
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -174,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

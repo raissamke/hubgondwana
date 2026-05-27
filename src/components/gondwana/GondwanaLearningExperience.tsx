@@ -9,7 +9,12 @@ import { toast } from "@/hooks/use-toast";
 import { GondwanaSidebar } from "./GondwanaSidebar";
 import { GondwanaVideoPlayer } from "./GondwanaVideoPlayer";
 import { GondwanaEditorialPlayer } from "./GondwanaEditorialPlayer";
-import { useContentModules } from "@/hooks/useContentModules";
+import {
+  firstLesson,
+  flattenedLessons,
+  modules,
+  totalLessons,
+} from "./gondwana-data";
 import {
   getCompletedTrailCount,
   isLessonUnlocked,
@@ -44,33 +49,22 @@ const triggerCelebration = () => {
 
 export function GondwanaLearningExperience() {
   const { completeLesson, completedLessons, onboardingProgress, isOnboardingComplete } = useAuth();
-  const { modules, flattenedLessons, totalLessons, isLoading } = useContentModules();
-  const firstLesson = flattenedLessons[0];
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [activeLessonId, setActiveLessonId] = useState(firstLesson.id);
   const [isCompletingLesson, setIsCompletingLesson] = useState(false);
 
   const completedLessonSet = useMemo(() => new Set(completedLessons), [completedLessons]);
   const onboardingSet = useMemo(() => new Set(onboardingProgress), [onboardingProgress]);
   const lessonsById = useMemo(
     () => new Map(flattenedLessons.map((lesson) => [lesson.id, lesson])),
-    [flattenedLessons],
+    [],
   );
-  const effectiveActiveId = activeLessonId ?? firstLesson?.id ?? "";
-  const completedCount = getCompletedTrailCount(completedLessons, flattenedLessons);
-  const activeLesson = lessonsById.get(effectiveActiveId) ?? firstLesson;
-  const activeIndex = activeLesson?.globalIndex ?? 0;
+  const completedCount = getCompletedTrailCount(completedLessons);
+  const activeLesson = lessonsById.get(activeLessonId) ?? firstLesson;
+  const activeIndex = activeLesson.globalIndex;
   const nextLesson = flattenedLessons[activeIndex + 1];
-  const hasCompletedActiveLesson = activeLesson ? completedLessonSet.has(activeLesson.id) : false;
+  const hasCompletedActiveLesson = completedLessonSet.has(activeLesson.id);
   const isFinalLesson = activeIndex === totalLessons - 1;
-  const progressPercentage = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
-
-  if (isLoading || !activeLesson) {
-    return (
-      <div className="container py-12 text-center text-muted-foreground">
-        Carregando trilha…
-      </div>
-    );
-  }
+  const progressPercentage = Math.round((completedCount / totalLessons) * 100);
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     const { currentTarget, clientX, clientY } = event;
@@ -126,7 +120,7 @@ export function GondwanaLearningExperience() {
         <section className="gondwana-shell p-4 sm:p-6" onMouseMove={handlePointerMove}>
           <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
             <GondwanaSidebar
-              activeLessonId={effectiveActiveId}
+              activeLessonId={activeLessonId}
               completedLessonSet={completedLessonSet}
               isUnlocked={isUnlocked}
               lessonsById={lessonsById}

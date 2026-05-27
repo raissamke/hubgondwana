@@ -5,11 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { HubNavbar } from "@/components/hub/HubNavbar";
 import { useAuth } from "@/contexts/AuthContext";
 import {
+  getDocuments,
   getAcceptedDocIds,
   acceptDocument,
   type InternalDocument,
 } from "@/lib/documents";
-import { useInternalDocuments } from "@/hooks/useInternalDocuments";
 import { toast } from "sonner";
 import emailjs from "@emailjs/browser";
 
@@ -24,7 +24,7 @@ export default function Documents() {
   const [accepting, setAccepting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { documents } = useInternalDocuments();
+  const documents = getDocuments();
 
   useEffect(() => {
     emailjs.init(EMAILJS_PUBLIC_KEY);
