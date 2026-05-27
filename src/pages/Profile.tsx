@@ -98,18 +98,11 @@ export default function Profile() {
     <div className="min-h-screen bg-background">
       <HubNavbar />
       <main className="container max-w-2xl py-8 pb-20">
-        {!isFirstAccess && (
-          <Button variant="ghost" size="sm" className="mb-6 gap-1.5" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-4 w-4" /> Voltar
-          </Button>
-        )}
-        {isFirstAccess && (
-          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <p className="boarding-label text-primary">Primeiro embarque</p>
-            <h2 className="mt-1 font-display text-xl text-foreground">Complete seu perfil para decolar</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Preencha suas informações e salve para acessar o Gondwana Hub.</p>
-          </div>
-        )}
+        <Button variant="ghost" size="sm" className="mb-6 gap-1.5" onClick={() => navigate(-1)}>
+          <ArrowLeft className="h-4 w-4" /> Voltar
+        </Button>
+
+
 
 
         {/* Header */}
