@@ -117,7 +117,7 @@ export function GondwanaLearningExperience() {
   };
 
   const handleNextVideo = () => {
-    if (!hasCompletedActiveLesson || !nextLesson) return;
+    if (!nextLesson) return;
     setActiveLessonId(nextLesson.id);
   };
 
