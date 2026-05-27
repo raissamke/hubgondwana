@@ -159,8 +159,9 @@ export function GondwanaLearningExperience() {
                     <div className="progress-bar" style={{ width: `${progressPercentage}%` }} />
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Assista ao vídeo completo para desbloquear a próxima fase da trilha.
+                    Marque cada aula como concluída para acompanhar seu progresso — sem ordem obrigatória.
                   </p>
+
                 </div>
               </header>
 
@@ -215,22 +216,31 @@ export function GondwanaLearningExperience() {
 
               <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="gondwana-card p-5 sm:p-6">
-                  <h2 className="font-display text-2xl">Regras de progressão</h2>
+                  <h2 className="font-display text-2xl">Como funciona</h2>
                   <p className="mt-2 text-muted-foreground">
-                    {activeLesson.contentType === "slides" || activeLesson.contentType === "library"
-                      ? "Navegue por todas as páginas para salvar a aula e desbloquear o próximo passo."
-                      : "Somente o término do vídeo salva a aula atual e desbloqueia o próximo passo."}
+                    As aulas podem ser feitas em qualquer ordem. Use o botão "Marcar como concluída" para registrar seu avanço.
                   </p>
                   <div className="mt-4 module-chip">
                     {isCompletingLesson
                       ? "Salvando progresso..."
                       : hasCompletedActiveLesson
                         ? "Aula atual concluída"
-                        : activeLesson.contentType === "slides" || activeLesson.contentType === "library"
-                          ? "Navegue por todas as páginas"
-                          : "Assista até o último segundo"}
+                        : "Marque como concluída quando terminar"}
                   </div>
                 </div>
+
+                {nextLesson ? (
+                  <Button
+                    className="h-full min-h-20 w-full lg:min-w-64"
+                    onClick={handleNextVideo}
+                    size="lg"
+                    type="button"
+                    variant="next"
+                  >
+                    Próxima aula
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+
 
                 {nextLesson ? (
                   <Button
