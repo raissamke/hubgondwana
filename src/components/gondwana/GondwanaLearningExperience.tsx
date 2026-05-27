@@ -241,19 +241,6 @@ export function GondwanaLearningExperience() {
                     <ChevronRight className="h-5 w-5" />
                   </Button>
 
-
-                {nextLesson ? (
-                  <Button
-                    className="h-full min-h-20 w-full lg:min-w-64"
-                    disabled={!hasCompletedActiveLesson}
-                    onClick={handleNextVideo}
-                    size="lg"
-                    type="button"
-                    variant="next"
-                  >
-                    Próximo Vídeo
-                    <ChevronRight className="h-5 w-5" />
-                  </Button>
                 ) : (
                   <div className="gondwana-card flex min-h-20 items-center gap-3 p-5">
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-success/15 text-success">
