@@ -1,8 +1,10 @@
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const sgMail = require("@sendgrid/mail");
+const RSSParser = require("rss-parser");
 
 admin.initializeApp();
+
 
 const DOCUMENT_TITLES = {
   "doc-politica-privacidade": "Política de Privacidade",
@@ -71,4 +73,116 @@ exports.onDocumentAccepted = functions.firestore
     }
 
     return null;
+  });
+
+// ─────────────────────────────────────────────────────────────
+// Radar do Turismo — atualização diária automática
+// Lê feeds RSS e regrava a coleção `news_radar` no Firestore.
+// Agendado para rodar todo dia às 06:00 (horário de Brasília).
+// ─────────────────────────────────────────────────────────────
+
+const NEWS_COLLECTION = "news_radar";
+const NEWS_MAX_ITEMS = 10;
+const NEWS_FEEDS = [
+  { name: "Skift", url: "https://skift.com/feed/" },
+  { name: "Travelife", url: "https://travelifestaybetter.com/feed/" },
+  { name: "Embratur", url: "https://embratur.com.br/feed/" },
+];
+
+async function fetchNewsItems() {
+  const parser = new RSSParser();
+  const all = [];
+
+  const results = await Promise.allSettled(
+    NEWS_FEEDS.map(async (feed) => {
+      const parsed = await parser.parseURL(feed.url);
+      return (parsed.items || []).map((item) => ({
+        title: item.title || "",
+        link: item.link || "",
+        image:
+          item.enclosure?.url ||
+          item["media:content"]?.$.url ||
+          null,
+        publishedAt: item.isoDate ? new Date(item.isoDate) : new Date(),
+        source: feed.name,
+      }));
+    })
+  );
+
+  for (const r of results) {
+    if (r.status === "fulfilled") all.push(...r.value);
+    else console.warn("Feed falhou:", r.reason?.message || r.reason);
+  }
+
+  const seen = new Set();
+  const unique = all.filter((i) => {
+    if (!i.link || seen.has(i.link)) return false;
+    seen.add(i.link);
+    return true;
+  });
+
+  unique.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+  return unique.slice(0, NEWS_MAX_ITEMS);
+}
+
+async function refreshNewsRadar() {
+  const db = admin.firestore();
+  const items = await fetchNewsItems();
+
+  if (items.length === 0) {
+    console.warn("Nenhuma notícia obtida — coleção mantida.");
+    return { updated: 0 };
+  }
+
+  // Limpa coleção antiga
+  const snap = await db.collection(NEWS_COLLECTION).get();
+  const delBatch = db.batch();
+  snap.docs.forEach((d) => delBatch.delete(d.ref));
+  await delBatch.commit();
+
+  // Grava novas notícias
+  const batch = db.batch();
+  items.forEach((item, i) => {
+    const ref = db.collection(NEWS_COLLECTION).doc(`news_${i}`);
+    batch.set(ref, {
+      title: item.title,
+      link: item.link,
+      image: item.image,
+      source: item.source,
+      publishedAt: item.publishedAt,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  });
+  await batch.commit();
+
+  console.log(`Radar do Turismo atualizado — ${items.length} itens.`);
+  return { updated: items.length };
+}
+
+// Execução diária — 06:00 BRT (America/Sao_Paulo)
+exports.scheduledNewsUpdate = functions
+  .runWith({ timeoutSeconds: 120, memory: "256MB" })
+  .pubsub.schedule("0 6 * * *")
+  .timeZone("America/Sao_Paulo")
+  .onRun(async () => {
+    try {
+      await refreshNewsRadar();
+    } catch (err) {
+      console.error("Falha ao atualizar Radar do Turismo:", err);
+    }
+    return null;
+  });
+
+// Execução manual via HTTP (útil para testar/forçar atualização).
+// Após deploy, chame: https://<region>-<project>.cloudfunctions.net/manualNewsUpdate
+exports.manualNewsUpdate = functions
+  .runWith({ timeoutSeconds: 120, memory: "256MB" })
+  .https.onRequest(async (_req, res) => {
+    try {
+      const result = await refreshNewsRadar();
+      res.status(200).json({ ok: true, ...result });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ ok: false, error: err.message });
+    }
   });
