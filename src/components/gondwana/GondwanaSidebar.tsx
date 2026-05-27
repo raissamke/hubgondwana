@@ -5,7 +5,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 
-import { firstLesson, type FlattenedLesson, type Module } from "./gondwana-data";
+import type { FlattenedLesson, Module } from "./gondwana-data";
 import { ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
 
 type GondwanaSidebarProps = {
@@ -112,7 +112,8 @@ export function GondwanaSidebar({
             </div>
             <div className="space-y-2">
               {module.lessons.map((lesson) => {
-                const lessonMeta = lessonsById.get(lesson.id) ?? firstLesson;
+                const lessonMeta = lessonsById.get(lesson.id);
+                if (!lessonMeta) return null;
                 const lessonCompleted = completedLessonSet.has(lesson.id);
                 const lessonLocked =
                   !isOnboardingComplete || !isUnlocked(lessonMeta.globalIndex);

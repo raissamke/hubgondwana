@@ -46,7 +46,7 @@ export function GondwanaVideoPlayer({
               onEnd={onLessonEnd}
               opts={youtubePlayerOptions}
               title={`Vídeo da aula: ${activeLesson.title}`}
-              videoId="jNQXAC9IVRw"
+              videoId={activeLesson.videoId || "jNQXAC9IVRw"}
             />
           </div>
         </div>
