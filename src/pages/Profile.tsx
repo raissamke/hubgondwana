@@ -63,20 +63,26 @@ export default function Profile() {
     void load();
   }, [targetId]);
 
+  useEffect(() => {
+    if (isFirstAccess && isOwnProfile) setEditing(true);
+  }, [isFirstAccess, isOwnProfile]);
+
   const handleSave = async () => {
     if (!user || !isOwnProfile) return;
     setSaving(true);
     try {
       const ref = doc(firebaseDb, "users", user.uid);
-      await updateDoc(ref, { profile: draft });
+      await updateDoc(ref, { profile: draft, profileCompleted: true });
       setProfile(draft);
       setEditing(false);
+      if (isFirstAccess) navigate("/hub", { replace: true });
     } catch {
       // ignore
     } finally {
       setSaving(false);
     }
   };
+
 
   const updateField = (key: keyof UserProfile, value: string) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
