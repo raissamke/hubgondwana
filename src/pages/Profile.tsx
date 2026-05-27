@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,9 @@ export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isFirstAccess = searchParams.get("primeiroAcesso") === "1";
+
 
   const targetId = userId || user?.uid;
   const isOwnProfile = targetId === user?.uid;
@@ -60,20 +63,26 @@ export default function Profile() {
     void load();
   }, [targetId]);
 
+  useEffect(() => {
+    if (isFirstAccess && isOwnProfile) setEditing(true);
+  }, [isFirstAccess, isOwnProfile]);
+
   const handleSave = async () => {
     if (!user || !isOwnProfile) return;
     setSaving(true);
     try {
       const ref = doc(firebaseDb, "users", user.uid);
-      await updateDoc(ref, { profile: draft });
+      await updateDoc(ref, { profile: draft, profileCompleted: true });
       setProfile(draft);
       setEditing(false);
+      if (isFirstAccess) navigate("/hub", { replace: true });
     } catch {
       // ignore
     } finally {
       setSaving(false);
     }
   };
+
 
   const updateField = (key: keyof UserProfile, value: string) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -98,9 +107,19 @@ export default function Profile() {
     <div className="min-h-screen bg-background">
       <HubNavbar />
       <main className="container max-w-2xl py-8 pb-20">
-        <Button variant="ghost" size="sm" className="mb-6 gap-1.5" onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-4 w-4" /> Voltar
-        </Button>
+        {!isFirstAccess && (
+          <Button variant="ghost" size="sm" className="mb-6 gap-1.5" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-4 w-4" /> Voltar
+          </Button>
+        )}
+        {isFirstAccess && (
+          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <p className="boarding-label text-primary">Primeiro embarque</p>
+            <h2 className="mt-1 font-display text-xl text-foreground">Complete seu perfil para decolar</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Preencha suas informações e salve para acessar o Gondwana Hub.</p>
+          </div>
+        )}
+
 
         {/* Header */}
         <div className="mb-8 flex items-center gap-5">
@@ -128,12 +147,15 @@ export default function Profile() {
           )}
           {isOwnProfile && editing && (
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
-                <X className="h-4 w-4" />
-              </Button>
+              {!isFirstAccess && (
+                <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
               <Button size="sm" className="gap-1.5" onClick={() => void handleSave()} disabled={saving}>
                 <Save className="h-3.5 w-3.5" /> {saving ? "Salvando…" : "Salvar"}
               </Button>
+
             </div>
           )}
         </div>

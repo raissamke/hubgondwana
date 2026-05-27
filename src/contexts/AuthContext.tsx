@@ -43,12 +43,15 @@ type AuthContextValue = {
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   completeLesson: (lessonId: string) => Promise<void>;
+  isProfileComplete: boolean;
 };
 
 type UserDocument = {
   completedLessons?: unknown;
   onboardingProgress?: unknown;
+  profileCompleted?: unknown;
 };
+
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -64,9 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
+  const [isProfileComplete, setIsProfileComplete] = useState(false);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [onboardingTotal, setOnboardingTotal] = useState<number>(DEFAULT_ONBOARDING.length);
+
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -94,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
+      setIsProfileComplete(false);
       setIsProfileLoading(false);
       return;
     }
@@ -110,9 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             onboardingProgress: [],
             name: user.displayName ?? null,
             email: user.email ?? null,
+            profileCompleted: false,
           }).catch(() => {
             setCompletedLessons([]);
             setOnboardingProgress([]);
+            setIsProfileComplete(false);
             setIsProfileLoading(false);
           });
           return;
@@ -121,14 +129,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
         setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
+        setIsProfileComplete(data.profileCompleted === true);
         setIsProfileLoading(false);
       },
       () => {
         setCompletedLessons([]);
         setOnboardingProgress([]);
+        setIsProfileComplete(false);
         setIsProfileLoading(false);
       },
     );
+
 
     return unsubscribe;
   }, [isAuthResolved, user]);
@@ -174,7 +185,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
+    isProfileComplete,
+  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, isProfileComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
+
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
