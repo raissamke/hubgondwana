@@ -39,17 +39,32 @@ export function GondwanaVideoPlayer({
 
         <div className="flex-1 overflow-hidden rounded-[calc(var(--radius)+0.05rem)] border border-border/60 bg-background/30 shadow-soft">
           <div className="aspect-video w-full">
-            <YouTube
-              className="h-full w-full"
-              iframeClassName="h-full w-full"
-              key={activeLesson.id}
-              onEnd={onLessonEnd}
-              opts={youtubePlayerOptions}
-              title={`Vídeo da aula: ${activeLesson.title}`}
-              videoId={activeLesson.videoId || "jNQXAC9IVRw"}
-            />
+            {activeLesson.videoEmbedUrl ? (
+              <iframe
+                key={activeLesson.id}
+                src={activeLesson.videoEmbedUrl}
+                title={`Vídeo da aula: ${activeLesson.title}`}
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+                className="h-full w-full border-0"
+                onLoad={() => {
+                  /* Drive não dispara evento de fim; conclusão fica por interação manual ou navegação */
+                }}
+              />
+            ) : (
+              <YouTube
+                className="h-full w-full"
+                iframeClassName="h-full w-full"
+                key={activeLesson.id}
+                onEnd={onLessonEnd}
+                opts={youtubePlayerOptions}
+                title={`Vídeo da aula: ${activeLesson.title}`}
+                videoId={activeLesson.videoId || "jNQXAC9IVRw"}
+              />
+            )}
           </div>
         </div>
+
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
