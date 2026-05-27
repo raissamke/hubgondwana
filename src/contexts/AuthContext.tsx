@@ -99,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
+      setIsProfileComplete(false);
       setIsProfileLoading(false);
       return;
     }
@@ -115,9 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             onboardingProgress: [],
             name: user.displayName ?? null,
             email: user.email ?? null,
+            profileCompleted: false,
           }).catch(() => {
             setCompletedLessons([]);
             setOnboardingProgress([]);
+            setIsProfileComplete(false);
             setIsProfileLoading(false);
           });
           return;
@@ -126,14 +129,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
         setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
+        setIsProfileComplete(data.profileCompleted === true);
         setIsProfileLoading(false);
       },
       () => {
         setCompletedLessons([]);
         setOnboardingProgress([]);
+        setIsProfileComplete(false);
         setIsProfileLoading(false);
       },
     );
+
 
     return unsubscribe;
   }, [isAuthResolved, user]);
