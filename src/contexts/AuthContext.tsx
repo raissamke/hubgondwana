@@ -43,12 +43,15 @@ type AuthContextValue = {
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   completeLesson: (lessonId: string) => Promise<void>;
+  isProfileComplete: boolean;
 };
 
 type UserDocument = {
   completedLessons?: unknown;
   onboardingProgress?: unknown;
+  profileCompleted?: unknown;
 };
+
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
