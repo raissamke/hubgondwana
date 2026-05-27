@@ -24,7 +24,7 @@ import {
   createEmptyLesson,
   createEmptyModule,
   deleteContentModule,
-  parseYoutubeId,
+  parseVideoSource,
   reorderModules,
   saveContentModule,
   seedDefaultsToFirestore,
@@ -35,6 +35,7 @@ import {
   type LibraryDocument,
   type StoredModule,
 } from "@/lib/content-store";
+
 import { defaultModulesAsStored } from "@/lib/content-store";
 
 export function TrailEditor() {
