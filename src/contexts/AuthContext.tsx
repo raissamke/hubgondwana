@@ -20,8 +20,10 @@ import {
   setDoc,
   updateDoc,
 } from "firebase/firestore";
+import { collection } from "firebase/firestore";
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
+import { ONBOARDING_STEPS as DEFAULT_ONBOARDING } from "@/components/onboarding/onboarding-data";
 
 type AuthProfile = {
   id: string;
@@ -64,6 +66,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const [onboardingTotal, setOnboardingTotal] = useState<number>(DEFAULT_ONBOARDING.length);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      collection(firebaseDb, "onboarding_steps"),
+      (snapshot) => {
+        if (snapshot.size > 0) setOnboardingTotal(snapshot.size);
+        else setOnboardingTotal(DEFAULT_ONBOARDING.length);
+      },
+    );
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
