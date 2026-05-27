@@ -72,12 +72,23 @@ export default function Profile() {
     setSaving(true);
     try {
       const ref = doc(firebaseDb, "users", user.uid);
-      await updateDoc(ref, { profile: draft, profileCompleted: true });
+      await setDoc(
+        ref,
+        {
+          profile: draft,
+          profileCompleted: true,
+          name: displayName || user.displayName || null,
+          email: email || user.email || null,
+          photoURL: draft.photoURL || avatarUrl || user.photoURL || null,
+        },
+        { merge: true },
+      );
       setProfile(draft);
       setEditing(false);
       if (isFirstAccess) navigate("/hub", { replace: true });
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error("Erro ao salvar perfil:", err);
+      alert("Não foi possível salvar o perfil. Verifique sua conexão e tente novamente.");
     } finally {
       setSaving(false);
     }
