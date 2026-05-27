@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
+import { useParams, useNavigate } from "react-router-dom";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
@@ -15,9 +15,6 @@ export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const isFirstAccess = searchParams.get("primeiroAcesso") === "1";
-
 
   const targetId = userId || user?.uid;
   const isOwnProfile = targetId === user?.uid;
@@ -63,37 +60,20 @@ export default function Profile() {
     void load();
   }, [targetId]);
 
-  useEffect(() => {
-    if (isFirstAccess && isOwnProfile) setEditing(true);
-  }, [isFirstAccess, isOwnProfile]);
-
   const handleSave = async () => {
     if (!user || !isOwnProfile) return;
     setSaving(true);
     try {
       const ref = doc(firebaseDb, "users", user.uid);
-      await setDoc(
-        ref,
-        {
-          profile: draft,
-          profileCompleted: true,
-          name: displayName || user.displayName || null,
-          email: email || user.email || null,
-          photoURL: draft.photoURL || avatarUrl || user.photoURL || null,
-        },
-        { merge: true },
-      );
+      await updateDoc(ref, { profile: draft });
       setProfile(draft);
       setEditing(false);
-      if (isFirstAccess) navigate("/hub", { replace: true });
-    } catch (err) {
-      console.error("Erro ao salvar perfil:", err);
-      alert("Não foi possível salvar o perfil. Verifique sua conexão e tente novamente.");
+    } catch {
+      // ignore
     } finally {
       setSaving(false);
     }
   };
-
 
   const updateField = (key: keyof UserProfile, value: string) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
