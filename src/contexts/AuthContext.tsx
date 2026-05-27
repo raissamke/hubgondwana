@@ -96,7 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
-      setIsProfileComplete(false);
       setIsProfileLoading(false);
       return;
     }
@@ -113,11 +112,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             onboardingProgress: [],
             name: user.displayName ?? null,
             email: user.email ?? null,
-            profileCompleted: false,
           }).catch(() => {
             setCompletedLessons([]);
             setOnboardingProgress([]);
-            setIsProfileComplete(false);
             setIsProfileLoading(false);
           });
           return;
@@ -126,28 +123,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
         setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
-
-        // Backward-compat: existing users without the flag are considered complete
-        // if they already filled key profile fields.
-        const hasProfileData = Boolean(
-          data.profile &&
-            (typeof data.profile.nickname === "string" && data.profile.nickname.trim()) ||
-            (typeof data.profile?.department === "string" && data.profile.department.trim()),
-        );
-        const complete = data.profileCompleted === true || hasProfileData;
-        setIsProfileComplete(complete);
-
-        // Persist the flag retroactively so we don't recompute on every load
-        if (!data.profileCompleted && hasProfileData) {
-          void updateDoc(userDocumentReference, { profileCompleted: true }).catch(() => {});
-        }
-
         setIsProfileLoading(false);
       },
       () => {
         setCompletedLessons([]);
         setOnboardingProgress([]);
-        setIsProfileComplete(false);
         setIsProfileLoading(false);
       },
     );
