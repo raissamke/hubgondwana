@@ -50,7 +50,6 @@ type UserDocument = {
   onboardingProgress?: unknown;
 };
 
-
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const getUserDocumentReference = (userId: string) => doc(firebaseDb, "users", userId);
@@ -68,7 +67,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [onboardingTotal, setOnboardingTotal] = useState<number>(DEFAULT_ONBOARDING.length);
-
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -132,7 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     );
 
-
     return unsubscribe;
   }, [isAuthResolved, user]);
 
@@ -178,7 +175,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOutUser,
     completeLesson,
   }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, onboardingTotal, signInWithGoogle, signOutUser, user]);
-
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

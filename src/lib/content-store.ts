@@ -75,21 +75,13 @@ export function subscribeOrdered<T extends OrderedDoc>(
   collectionName: string,
   callback: (items: T[]) => void,
 ): Unsubscribe {
-  return onSnapshot(
-    collection(firebaseDb, collectionName),
-    (snapshot) => {
-      const items = snapshot.docs.map(
-        (d) => ({ id: d.id, ...(d.data() as object) }) as T,
-      );
-      items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      callback(items);
-    },
-    (error) => {
-      console.warn(`[content-store] subscribe ${collectionName} failed:`, error.message);
-      // Unblock loading state by emitting an empty list → consumers fall back to defaults
-      callback([]);
-    },
-  );
+  return onSnapshot(collection(firebaseDb, collectionName), (snapshot) => {
+    const items = snapshot.docs.map(
+      (d) => ({ id: d.id, ...(d.data() as object) }) as T,
+    );
+    items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    callback(items);
+  });
 }
 
 export async function upsertDoc<T extends { id: string }>(

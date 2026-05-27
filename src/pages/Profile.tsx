@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
@@ -102,9 +102,6 @@ export default function Profile() {
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Button>
 
-
-
-
         {/* Header */}
         <div className="mb-8 flex items-center gap-5">
           {avatar ? (
@@ -134,11 +131,9 @@ export default function Profile() {
               <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
                 <X className="h-4 w-4" />
               </Button>
-
               <Button size="sm" className="gap-1.5" onClick={() => void handleSave()} disabled={saving}>
                 <Save className="h-3.5 w-3.5" /> {saving ? "Salvando…" : "Salvar"}
               </Button>
-
             </div>
           )}
         </div>
