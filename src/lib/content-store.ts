@@ -60,6 +60,29 @@ export const smartEmbed = (value: string): string => {
   return v;
 };
 
+/** Detects whether a string looks like a Google Drive / Slides URL (i.e. not YouTube). */
+export const isDriveOrSlidesUrl = (value: string): boolean => {
+  const v = value.trim();
+  if (!v) return false;
+  return /drive\.google\.com|docs\.google\.com/.test(v);
+};
+
+/**
+ * Parse a user-provided video source (YouTube URL/ID or Google Drive/Slides URL).
+ * Returns either a videoId (YouTube) or a videoEmbedUrl (Drive/Slides).
+ */
+export const parseVideoSource = (
+  value: string,
+): { videoId?: string; videoEmbedUrl?: string } => {
+  const v = value.trim();
+  if (!v) return { videoId: "", videoEmbedUrl: "" };
+  if (isDriveOrSlidesUrl(v)) {
+    return { videoId: "", videoEmbedUrl: smartEmbed(v) };
+  }
+  return { videoId: parseYoutubeId(v), videoEmbedUrl: "" };
+};
+
+
 export const subscribeContentModules = (cb: (modules: StoredModule[]) => void) => {
   const q = query(collection(firebaseDb, COLLECTION), orderBy("order", "asc"));
   return onSnapshot(

@@ -180,20 +180,38 @@ export function GondwanaLearningExperience() {
                 />
               )}
 
-              <section className="gondwana-card p-5 sm:p-6">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <h2 className="font-display text-2xl">Materiais complementares</h2>
-                    <p className="mt-2 text-muted-foreground">
-                      Baixe o conteúdo de apoio para <span className="font-semibold text-foreground">{activeLesson.material}</span>.
-                    </p>
+              {(activeLesson.material || activeLesson.materialUrl) && (
+                <section className="gondwana-card p-5 sm:p-6">
+                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="font-display text-2xl">Materiais complementares</h2>
+                      <p className="mt-2 text-muted-foreground">
+                        Baixe o conteúdo de apoio
+                        {activeLesson.material ? (
+                          <>
+                            {" "}para <span className="font-semibold text-foreground">{activeLesson.material}</span>
+                          </>
+                        ) : null}
+                        .
+                      </p>
+                    </div>
+                    {activeLesson.materialUrl ? (
+                      <Button size="lg" type="button" variant="outline" asChild>
+                        <a href={activeLesson.materialUrl} target="_blank" rel="noopener noreferrer">
+                          <Download className="h-4 w-4" />
+                          Abrir material
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button size="lg" type="button" variant="outline" disabled>
+                        <Download className="h-4 w-4" />
+                        Sem link disponível
+                      </Button>
+                    )}
                   </div>
-                  <Button size="lg" type="button" variant="outline">
-                    <Download className="h-4 w-4" />
-                    Baixar PDF
-                  </Button>
-                </div>
-              </section>
+                </section>
+              )}
+
 
               <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="gondwana-card p-5 sm:p-6">
