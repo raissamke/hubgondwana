@@ -413,24 +413,42 @@ function LessonEditor({ lesson, index, total, onChange, onDelete, onMove }: Less
           </div>
 
           {contentType === "video" && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-3">
               <div>
-                <label className="boarding-label">YouTube (URL ou ID)</label>
+                <label className="boarding-label">Vídeo (YouTube ou Google Drive)</label>
                 <Input
-                  value={lesson.videoId ?? ""}
-                  onChange={(e) => onChange({ videoId: parseYoutubeId(e.target.value) })}
-                  placeholder="https://youtu.be/... ou ID"
+                  value={lesson.videoEmbedUrl || lesson.videoId || ""}
+                  onChange={(e) => {
+                    const parsed = parseVideoSource(e.target.value);
+                    onChange(parsed);
+                  }}
+                  placeholder="https://youtu.be/... ou https://drive.google.com/file/d/..."
                 />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Aceita links do YouTube (URL ou ID) e arquivos do Google Drive.
+                </p>
               </div>
-              <div>
-                <label className="boarding-label">Material (nome do PDF)</label>
-                <Input
-                  value={lesson.material}
-                  onChange={(e) => onChange({ material: e.target.value })}
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="boarding-label">Material (título exibido)</label>
+                  <Input
+                    value={lesson.material}
+                    onChange={(e) => onChange({ material: e.target.value })}
+                    placeholder="Ex: Guia de Fundamentos"
+                  />
+                </div>
+                <div>
+                  <label className="boarding-label">Link do material (Google Drive)</label>
+                  <Input
+                    value={lesson.materialUrl ?? ""}
+                    onChange={(e) => onChange({ materialUrl: smartEmbed(e.target.value) })}
+                    placeholder="https://drive.google.com/file/d/..."
+                  />
+                </div>
               </div>
             </div>
           )}
+
 
           {contentType === "slides" && (
             <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
