@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,9 @@ export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isFirstAccess = searchParams.get("primeiroAcesso") === "1";
+
 
   const targetId = userId || user?.uid;
   const isOwnProfile = targetId === user?.uid;
