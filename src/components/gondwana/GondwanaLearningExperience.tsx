@@ -83,15 +83,8 @@ export function GondwanaLearningExperience() {
     currentTarget.style.setProperty("--pointer-y", `${pointerY}%`);
   };
 
-  const isUnlocked = (lessonIndex: number) => {
-    const lesson = flattenedLessons[lessonIndex];
-    if (!lesson) return false;
-    const previous = flattenedLessons[lessonIndex - 1];
-    // First lesson of each module is always unlocked
-    if (!previous || previous.moduleId !== lesson.moduleId) return true;
-    // Otherwise requires the previous lesson of the same module to be completed
-    return completedLessonSet.has(previous.id);
-  };
+  const isUnlocked = (lessonIndex: number) =>
+    isLessonUnlocked(lessonIndex, completedCount);
 
   const handleLessonSelect = (lessonId: string, lessonIndex: number) => {
     if (!isOnboardingComplete) return;
