@@ -12,11 +12,15 @@ export type Lesson = {
   title: string;
   description: string;
   material: string;
+  /** Optional URL (Google Drive, etc.) for the complementary material download/preview */
+  materialUrl?: string;
   duration: string;
   /** Defaults to "video" */
   contentType?: LessonContentType;
   /** YouTube video id (for type "video"). If empty, a placeholder is used. */
   videoId?: string;
+  /** Embed URL for a non-YouTube video source (e.g. Google Drive). Takes precedence over videoId. */
+  videoEmbedUrl?: string;
   /** Embed URL for slides/PDF content */
   embedUrl?: string;
   /** Total pages for EditorialViewer */
@@ -24,6 +28,7 @@ export type Lesson = {
   /** Multiple documents for "library" type */
   libraryDocuments?: LibraryDocument[];
 };
+
 
 export type Module = {
   id: string;
