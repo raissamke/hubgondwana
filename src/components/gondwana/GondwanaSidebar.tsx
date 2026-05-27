@@ -97,16 +97,11 @@ export function GondwanaSidebar({
         {modules.map((module) => (
           <div
             key={module.id}
-            className={`gondwana-card p-3 transition-all duration-300 ${
-              !isOnboardingComplete ? "opacity-40" : ""
-            }`}
+            className="gondwana-card p-3 transition-all duration-300"
           >
             <div className="px-1 pb-3">
               <div className="flex items-center gap-2">
                 <h3 className="font-display text-lg">{module.title}</h3>
-                {!isOnboardingComplete && (
-                  <LockKeyhole className="h-4 w-4 text-muted-foreground" />
-                )}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
             </div>
@@ -115,8 +110,7 @@ export function GondwanaSidebar({
                 const lessonMeta = lessonsById.get(lesson.id);
                 if (!lessonMeta) return null;
                 const lessonCompleted = completedLessonSet.has(lesson.id);
-                const lessonLocked =
-                  !isOnboardingComplete || !isUnlocked(lessonMeta.globalIndex);
+                const lessonLocked = !isUnlocked(lessonMeta.globalIndex);
                 const lessonCurrent = activeLessonId === lesson.id;
 
                 return (
