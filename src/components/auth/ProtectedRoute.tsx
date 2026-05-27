@@ -1,10 +1,9 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
 
 export function ProtectedRoute() {
-  const { isLoading, user, isProfileComplete } = useAuth();
-  const location = useLocation();
+  const { isLoading, user } = useAuth();
 
   if (isLoading) {
     return (
@@ -20,10 +19,6 @@ export function ProtectedRoute() {
   }
 
   if (!user) return <Navigate to="/login" replace />;
-
-  if (!isProfileComplete && location.pathname !== "/perfil") {
-    return <Navigate to="/perfil?primeiroAcesso=1" replace />;
-  }
 
   return <Outlet />;
 }
