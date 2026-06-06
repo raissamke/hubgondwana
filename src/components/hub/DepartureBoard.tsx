@@ -7,6 +7,7 @@ import {
   GraduationCap,
   ShoppingCart,
   RefreshCw,
+  DoorOpen,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -73,6 +74,12 @@ const destinations: Destination[] = [
     description: "Escala da equipe",
     href: "https://docs.google.com/spreadsheets/d/1xQPOF_e06tDt8IUzEy5qPupcGX8xUapr0gTbm2PyLpo/edit?gid=0#gid=0",
     external: true,
+  },
+  {
+    icon: <DoorOpen className="h-5 w-5" />,
+    label: "Reserva | Salas",
+    description: "Salas de reunião",
+    href: "/reservas",
   },
 ];
 
