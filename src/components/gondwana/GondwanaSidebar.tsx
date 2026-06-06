@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
+  ChevronDown,
   LockKeyhole,
   PlayCircle,
 } from "lucide-react";
+
 
 import type { FlattenedLesson, Module } from "./gondwana-data";
 import { ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
@@ -32,6 +35,19 @@ export function GondwanaSidebar({
   isOnboardingComplete,
 }: GondwanaSidebarProps) {
   const navigate = useNavigate();
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
+
+  const activeLessonMeta = activeLessonId ? lessonsById.get(activeLessonId) : undefined;
+  const activeModuleId = activeLessonMeta?.moduleId;
+
+  useEffect(() => {
+    if (activeModuleId) {
+      setOpenModules((prev) => (prev[activeModuleId] ? prev : { ...prev, [activeModuleId]: true }));
+    }
+  }, [activeModuleId]);
+
+  const toggleModule = (id: string) =>
+    setOpenModules((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
     <aside className="gondwana-card p-4 sm:p-5 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:overflow-y-auto">
@@ -47,64 +63,90 @@ export function GondwanaSidebar({
       </div>
 
       <div className="mt-6 space-y-5">
-        {/* ── Module 0 — Ritual de Embarque ── */}
+        {/* ── Onboarding | Novos Colaboradores ── */}
         <div className="gondwana-card p-3">
-          <div className="px-1 pb-3">
-            <h3 className="font-display text-lg">Módulo 0 — Ritual de Embarque</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Acolhimento, cultura e embarque na jornada.
-            </p>
-          </div>
-          <div className="space-y-2">
-            {ONBOARDING_STEPS.map((step) => {
-              const stepDone = onboardingProgress.has(step.id);
-              return (
-                <button
-                  key={step.id}
-                  className="lesson-row"
-                  data-state={stepDone ? "completed" : "available"}
-                  onClick={() => navigate("/onboarding")}
-                  type="button"
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${
-                      stepDone
-                        ? "bg-success/15 text-success"
-                        : "bg-primary/10 text-primary"
-                    }`}
+          <button
+            type="button"
+            onClick={() => toggleModule("__onboarding__")}
+            className="flex w-full items-start justify-between gap-3 px-1 pb-3 text-left"
+          >
+            <div>
+              <h3 className="font-display text-lg">Onboarding | Novos Colaboradores</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Acolhimento, cultura e embarque na jornada.
+              </p>
+            </div>
+            <ChevronDown
+              className={`mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform ${
+                openModules["__onboarding__"] ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {openModules["__onboarding__"] && (
+            <div className="space-y-2">
+              {ONBOARDING_STEPS.map((step) => {
+                const stepDone = onboardingProgress.has(step.id);
+                return (
+                  <button
+                    key={step.id}
+                    className="lesson-row"
+                    data-state={stepDone ? "completed" : "available"}
+                    onClick={() => navigate("/onboarding")}
+                    type="button"
                   >
-                    {stepDone ? (
-                      <CheckCircle2 className="h-5 w-5" />
-                    ) : (
-                      <span className="text-base">{step.icon}</span>
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-foreground">
-                      {step.title}
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border ${
+                        stepDone
+                          ? "bg-success/15 text-success"
+                          : "bg-primary/10 text-primary"
+                      }`}
+                    >
+                      {stepDone ? (
+                        <CheckCircle2 className="h-5 w-5" />
+                      ) : (
+                        <span className="text-base">{step.icon}</span>
+                      )}
                     </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Passo {step.number}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-foreground">
+                        {step.title}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        Passo {step.number}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
+
         {/* ── Regular modules ── */}
-        {modules.map((module) => (
+        {modules.map((module) => {
+          const isOpen = !!openModules[module.id];
+          return (
           <div
             key={module.id}
             className="gondwana-card p-3 transition-all duration-300"
           >
-            <div className="px-1 pb-3">
-              <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleModule(module.id)}
+              className="flex w-full items-start justify-between gap-3 px-1 pb-3 text-left"
+            >
+              <div>
                 <h3 className="font-display text-lg">{module.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
-            </div>
+              <ChevronDown
+                className={`mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform ${
+                  isOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {isOpen && (
             <div className="space-y-2">
               {module.lessons.map((lesson) => {
                 const lessonMeta = lessonsById.get(lesson.id);
@@ -161,8 +203,11 @@ export function GondwanaSidebar({
                 );
               })}
             </div>
+            )}
           </div>
-        ))}
+          );
+        })}
+
       </div>
     </aside>
   );
