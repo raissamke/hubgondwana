@@ -124,17 +124,29 @@ export function GondwanaSidebar({
 
 
         {/* ── Regular modules ── */}
-        {modules.map((module) => (
+        {modules.map((module) => {
+          const isOpen = !!openModules[module.id];
+          return (
           <div
             key={module.id}
             className="gondwana-card p-3 transition-all duration-300"
           >
-            <div className="px-1 pb-3">
-              <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleModule(module.id)}
+              className="flex w-full items-start justify-between gap-3 px-1 pb-3 text-left"
+            >
+              <div>
                 <h3 className="font-display text-lg">{module.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{module.summary}</p>
-            </div>
+              <ChevronDown
+                className={`mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform ${
+                  isOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {isOpen && (
             <div className="space-y-2">
               {module.lessons.map((lesson) => {
                 const lessonMeta = lessonsById.get(lesson.id);
@@ -191,8 +203,11 @@ export function GondwanaSidebar({
                 );
               })}
             </div>
+            )}
           </div>
-        ))}
+          );
+        })}
+
       </div>
     </aside>
   );
