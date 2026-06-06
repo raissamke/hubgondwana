@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
+  ChevronDown,
   LockKeyhole,
   PlayCircle,
 } from "lucide-react";
+
 
 import type { FlattenedLesson, Module } from "./gondwana-data";
 import { ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
