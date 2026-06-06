@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
 import Platform from "./pages/Platform";
 import Profile from "./pages/Profile";
+import RoomReservations from "./pages/RoomReservations";
 import Team from "./pages/Team";
 
 const App = () => (
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/tripulacao" element={<Team />} />
             <Route path="/perfil" element={<Profile />} />
             <Route path="/perfil/:userId" element={<Profile />} />
+            <Route path="/reservas" element={<RoomReservations />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
