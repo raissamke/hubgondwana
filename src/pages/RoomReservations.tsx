@@ -6,8 +6,6 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
-  query,
-  where,
 } from "firebase/firestore";
 
 import { firebaseDb } from "@/lib/firebase";
@@ -33,6 +31,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type RoomId = "sala-1-andar" | "sala-terreo";
 
@@ -126,20 +134,22 @@ export default function RoomReservations() {
   const weekEnd = useMemo(() => addDays(weekStart, 7), [weekStart]);
 
   useEffect(() => {
-    const q = query(
+    const unsub = onSnapshot(
       collection(firebaseDb, "roomReservations"),
-      where("startISO", ">=", weekStart.toISOString()),
-      where("startISO", "<", weekEnd.toISOString()),
+      (snap) => {
+        const items: Reservation[] = snap.docs.map((d) => {
+          const data = d.data() as Omit<Reservation, "id">;
+          return { id: d.id, ...data };
+        });
+        setReservations(items);
+      },
+      (err) => {
+        console.error("[reservations] snapshot error", err);
+        toast({ title: "Erro ao carregar reservas", description: err.message, variant: "destructive" });
+      },
     );
-    const unsub = onSnapshot(q, (snap) => {
-      const items: Reservation[] = snap.docs.map((d) => {
-        const data = d.data() as Omit<Reservation, "id">;
-        return { id: d.id, ...data };
-      });
-      setReservations(items);
-    });
     return unsub;
-  }, [weekStart, weekEnd]);
+  }, []);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
   const today = new Date();
@@ -183,16 +193,23 @@ export default function RoomReservations() {
       toast({ title: "Sala reservada com sucesso!" });
       setDialogOpen(false);
       setForm((f) => ({ ...f, title: "" }));
-    }).catch(() => {
-      toast({ title: "Erro ao reservar", variant: "destructive" });
+    }).catch((err) => {
+      console.error("[reservations] addDoc error", err);
+      toast({ title: "Erro ao reservar", description: err?.message ?? "Tente novamente", variant: "destructive" });
     });
   }
 
   function handleDelete(r: Reservation) {
     if (!user || r.userId !== user.uid) return;
-    if (!confirm(`Cancelar a reserva "${r.title}"?`)) return;
-    void deleteDoc(doc(firebaseDb, "roomReservations", r.id));
+    void deleteDoc(doc(firebaseDb, "roomReservations", r.id))
+      .then(() => toast({ title: "Reserva cancelada" }))
+      .catch((err) => {
+        console.error("[reservations] delete error", err);
+        toast({ title: "Erro ao cancelar", description: err?.message ?? "Tente novamente", variant: "destructive" });
+      });
   }
+
+  const [confirmDelete, setConfirmDelete] = useState<Reservation | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -391,9 +408,12 @@ export default function RoomReservations() {
                       const mine = user?.uid === r.userId;
                       const isFirst = r.roomId === ROOMS[0].id;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={r.id}
-                          className="group absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-[11px] shadow-sm transition-shadow hover:shadow-md"
+                          onClick={() => mine && setConfirmDelete(r)}
+                          disabled={!mine}
+                          className={`group absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-left text-[11px] shadow-sm transition-all hover:shadow-md ${mine ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
                           style={{
                             top,
                             height: Math.max(height - 2, 22),
@@ -403,24 +423,16 @@ export default function RoomReservations() {
                             borderLeftColor: room.border,
                             color: "hsl(var(--foreground))",
                           }}
-                          title={`${room.label} · ${r.title} · ${r.userName}`}
+                          title={mine ? `Clique para cancelar · ${r.title}` : `${room.label} · ${r.title} · ${r.userName}`}
                         >
                           <div className="flex items-start justify-between gap-1">
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-semibold">{r.title}</p>
                               <p className="truncate text-[10px] opacity-80">{r.userName}</p>
                             </div>
-                            {mine && (
-                              <button
-                                onClick={() => handleDelete(r)}
-                                className="opacity-0 transition-opacity group-hover:opacity-100"
-                                aria-label="Cancelar reserva"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </button>
-                            )}
+                            {mine && <Trash2 className="h-3 w-3 opacity-60 group-hover:opacity-100" />}
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -429,6 +441,28 @@ export default function RoomReservations() {
             </div>
           </div>
         </div>
+
+        <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancelar reserva?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {confirmDelete && `Tem certeza que deseja cancelar a reserva "${confirmDelete.title}"? Essa ação não pode ser desfeita.`}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Manter reserva</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (confirmDelete) handleDelete(confirmDelete);
+                  setConfirmDelete(null);
+                }}
+              >
+                Sim, cancelar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   );

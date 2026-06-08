@@ -95,18 +95,18 @@ export function DepartureBoard() {
         </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+      <div className="mt-4 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-9">
         {destinations.map((dest) => {
           const content = (
-            <div className="flex flex-col items-center gap-2 text-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
+            <div className="flex h-full w-full flex-col items-center justify-start gap-2 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
                 {dest.icon}
               </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-foreground">
+              <div className="min-w-0 w-full">
+                <p className="truncate text-sm font-semibold text-foreground">
                   {dest.label}
                 </p>
-                <p className="hidden truncate text-[10px] text-muted-foreground sm:block">
+                <p className="truncate text-[11px] text-muted-foreground">
                   {dest.description}
                 </p>
               </div>
@@ -114,7 +114,7 @@ export function DepartureBoard() {
           );
 
           const baseClass =
-            "group flex flex-col items-center rounded-xl border border-border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow";
+            "group flex h-full min-h-[112px] flex-col items-center justify-start rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow";
 
           if (dest.disabled) {
             return (
