@@ -431,6 +431,28 @@ export default function RoomReservations() {
             </div>
           </div>
         </div>
+
+        <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancelar reserva?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {confirmDelete && `Tem certeza que deseja cancelar a reserva "${confirmDelete.title}"? Essa ação não pode ser desfeita.`}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Manter reserva</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (confirmDelete) handleDelete(confirmDelete);
+                  setConfirmDelete(null);
+                }}
+              >
+                Sim, cancelar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   );
