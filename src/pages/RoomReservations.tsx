@@ -6,8 +6,6 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
-  query,
-  where,
 } from "firebase/firestore";
 
 import { firebaseDb } from "@/lib/firebase";
@@ -126,20 +124,22 @@ export default function RoomReservations() {
   const weekEnd = useMemo(() => addDays(weekStart, 7), [weekStart]);
 
   useEffect(() => {
-    const q = query(
+    const unsub = onSnapshot(
       collection(firebaseDb, "roomReservations"),
-      where("startISO", ">=", weekStart.toISOString()),
-      where("startISO", "<", weekEnd.toISOString()),
+      (snap) => {
+        const items: Reservation[] = snap.docs.map((d) => {
+          const data = d.data() as Omit<Reservation, "id">;
+          return { id: d.id, ...data };
+        });
+        setReservations(items);
+      },
+      (err) => {
+        console.error("[reservations] snapshot error", err);
+        toast({ title: "Erro ao carregar reservas", description: err.message, variant: "destructive" });
+      },
     );
-    const unsub = onSnapshot(q, (snap) => {
-      const items: Reservation[] = snap.docs.map((d) => {
-        const data = d.data() as Omit<Reservation, "id">;
-        return { id: d.id, ...data };
-      });
-      setReservations(items);
-    });
     return unsub;
-  }, [weekStart, weekEnd]);
+  }, []);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
   const today = new Date();
