@@ -4,13 +4,11 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import gondwanaIcon from "@/assets/gondwana-icon.png";
-import { isAdminEmail } from "@/lib/admins";
 
 export function HubNavbar() {
-  const { profile, user, signOutUser } = useAuth();
+  const { profile, isAdmin, signOutUser } = useAuth();
   const location = useLocation();
 
-  const isAdmin = isAdminEmail(user?.email);
   const firstName = profile?.name?.split(" ")[0] ?? "Usuário";
 
   return (
