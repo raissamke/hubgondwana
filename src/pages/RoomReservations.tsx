@@ -183,16 +183,23 @@ export default function RoomReservations() {
       toast({ title: "Sala reservada com sucesso!" });
       setDialogOpen(false);
       setForm((f) => ({ ...f, title: "" }));
-    }).catch(() => {
-      toast({ title: "Erro ao reservar", variant: "destructive" });
+    }).catch((err) => {
+      console.error("[reservations] addDoc error", err);
+      toast({ title: "Erro ao reservar", description: err?.message ?? "Tente novamente", variant: "destructive" });
     });
   }
 
   function handleDelete(r: Reservation) {
     if (!user || r.userId !== user.uid) return;
-    if (!confirm(`Cancelar a reserva "${r.title}"?`)) return;
-    void deleteDoc(doc(firebaseDb, "roomReservations", r.id));
+    void deleteDoc(doc(firebaseDb, "roomReservations", r.id))
+      .then(() => toast({ title: "Reserva cancelada" }))
+      .catch((err) => {
+        console.error("[reservations] delete error", err);
+        toast({ title: "Erro ao cancelar", description: err?.message ?? "Tente novamente", variant: "destructive" });
+      });
   }
+
+  const [confirmDelete, setConfirmDelete] = useState<Reservation | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
