@@ -22,6 +22,9 @@ import {
 } from "firebase/firestore";
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
+import { isAdminEmail } from "@/lib/admins";
+
+export type UserRole = "admin" | "user";
 
 type AuthProfile = {
   id: string;
@@ -29,6 +32,7 @@ type AuthProfile = {
   email: string | null;
   avatarUrl: string | null;
   accessToken: string | null;
+  role: UserRole;
 };
 
 type AuthContextValue = {
@@ -37,6 +41,7 @@ type AuthContextValue = {
   completedLessons: string[];
   onboardingProgress: string[];
   isOnboardingComplete: boolean;
+  isAdmin: boolean;
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -46,15 +51,16 @@ type AuthContextValue = {
 type UserDocument = {
   completedLessons?: unknown;
   onboardingProgress?: unknown;
+  role?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const getUserDocumentReference = (userId: string) => doc(firebaseDb, "users", userId);
 
-const normalizeCompletedLessons = (value: unknown) =>
+const normalizeStringArray = (value: unknown) =>
   Array.isArray(value)
-    ? value.filter((lessonId): lessonId is string => typeof lessonId === "string")
+    ? value.filter((v): v is string => typeof v === "string")
     : [];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -62,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
+  const [role, setRole] = useState<UserRole>("user");
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
@@ -80,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
+      setRole("user");
       setIsProfileLoading(false);
       return;
     }
@@ -87,6 +95,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsProfileLoading(true);
 
     const userDocumentReference = getUserDocumentReference(user.uid);
+
+    // Always persist/refresh basic profile info on login (merge)
+    void setDoc(
+      userDocumentReference,
+      {
+        name: user.displayName ?? null,
+        email: user.email ?? null,
+        avatarUrl: user.photoURL ?? null,
+        lastLoginAt: new Date().toISOString(),
+      },
+      { merge: true },
+    ).catch((err) => console.error("[auth] persist profile error", err));
+
     const unsubscribe = onSnapshot(
       userDocumentReference,
       (snapshot) => {
@@ -96,6 +117,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             onboardingProgress: [],
             name: user.displayName ?? null,
             email: user.email ?? null,
+            avatarUrl: user.photoURL ?? null,
+            role: isAdminEmail(user.email) ? "admin" : "user",
           }).catch(() => {
             setCompletedLessons([]);
             setOnboardingProgress([]);
@@ -105,8 +128,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const data = snapshot.data() as UserDocument;
-        setCompletedLessons(normalizeCompletedLessons(data.completedLessons));
-        setOnboardingProgress(normalizeCompletedLessons(data.onboardingProgress));
+        setCompletedLessons(normalizeStringArray(data.completedLessons));
+        setOnboardingProgress(normalizeStringArray(data.onboardingProgress));
+        const storedRole = data.role === "admin" ? "admin" : "user";
+        setRole(storedRole);
         setIsProfileLoading(false);
       },
       () => {
@@ -141,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isLoading = !isAuthResolved || isProfileLoading;
   const isOnboardingComplete = onboardingProgress.length >= 8;
+  const isAdmin = role === "admin" || isAdminEmail(user?.email);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -151,16 +177,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
            email: user.email,
            avatarUrl: user.photoURL,
            accessToken,
+           role,
          }
       : null,
     completedLessons,
     onboardingProgress,
     isOnboardingComplete,
+    isAdmin,
     isLoading,
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isLoading, isOnboardingComplete, onboardingProgress, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isAdmin, isLoading, isOnboardingComplete, onboardingProgress, role, signInWithGoogle, signOutUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

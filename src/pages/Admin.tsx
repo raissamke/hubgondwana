@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { ArrowLeft, Users } from "lucide-react";
+import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
+import { ArrowLeft, ShieldCheck, ShieldOff, Users } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
@@ -12,21 +13,22 @@ import { HubNavbar } from "@/components/hub/HubNavbar";
 import { TrailEditor } from "@/components/admin/TrailEditor";
 import { useContentModules } from "@/hooks/useContentModules";
 import { isAdminEmail } from "@/lib/admins";
+import { toast } from "@/hooks/use-toast";
 
 type UserRecord = {
   id: string;
   name?: string;
   email?: string;
   completedLessons: string[];
+  role: "admin" | "user";
 };
 
 export default function Admin() {
-  const { user, isLoading } = useAuth();
+  const { user, isAdmin, isLoading } = useAuth();
   const { totalLessons } = useContentModules();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [isFetching, setIsFetching] = useState(true);
-
-  const isAdmin = isAdminEmail(user?.email);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -39,16 +41,20 @@ export default function Admin() {
           const completed = Array.isArray(data.completedLessons)
             ? data.completedLessons.filter((v: unknown): v is string => typeof v === "string")
             : [];
+          const role = data.role === "admin" || isAdminEmail(data.email)
+            ? "admin"
+            : "user";
           return {
             id: d.id,
             name: typeof data.name === "string" ? data.name : undefined,
             email: typeof data.email === "string" ? data.email : undefined,
             completedLessons: completed,
+            role,
           };
         });
         setUsers(records);
-      } catch {
-        // silent
+      } catch (err) {
+        console.error("[admin] fetch users", err);
       } finally {
         setIsFetching(false);
       }
@@ -56,6 +62,28 @@ export default function Admin() {
 
     void fetchUsers();
   }, [isAdmin]);
+
+  async function toggleRole(record: UserRecord) {
+    const newRole = record.role === "admin" ? "user" : "admin";
+    setUpdatingId(record.id);
+    try {
+      await updateDoc(doc(firebaseDb, "users", record.id), { role: newRole });
+      setUsers((prev) => prev.map((u) => (u.id === record.id ? { ...u, role: newRole } : u)));
+      toast({
+        title: newRole === "admin" ? "Promovido a Admin" : "Alterado para Usuário",
+        description: record.name ?? record.email ?? record.id,
+      });
+    } catch (err) {
+      console.error("[admin] update role", err);
+      toast({
+        title: "Erro ao atualizar permissão",
+        description: err instanceof Error ? err.message : "Tente novamente",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  }
 
   if (isLoading) {
     return (
@@ -83,7 +111,7 @@ export default function Admin() {
           <div>
             <h1 className="font-display text-3xl text-foreground">Painel Admin</h1>
             <p className="text-sm text-muted-foreground">
-              Gestão de progresso e conteúdo institucional
+              Gestão de progresso, permissões e conteúdo institucional
             </p>
           </div>
         </div>
@@ -119,8 +147,10 @@ export default function Admin() {
                       <tr className="border-b border-border bg-muted/50">
                         <th className="px-4 py-3 text-left font-semibold text-foreground">Nome</th>
                         <th className="px-4 py-3 text-left font-semibold text-foreground">Email</th>
-                        <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas Concluídas</th>
-                        <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[180px]">Progresso</th>
+                        <th className="px-4 py-3 text-center font-semibold text-foreground">Permissão</th>
+                        <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas</th>
+                        <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[160px]">Progresso</th>
+                        <th className="px-4 py-3 text-right font-semibold text-foreground">Ação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -128,10 +158,16 @@ export default function Admin() {
                         const pct = totalLessons > 0
                           ? Math.round((u.completedLessons.length / totalLessons) * 100)
                           : 0;
+                        const isSelf = u.id === user.uid;
                         return (
                           <tr key={u.id} className="border-b border-border/40 last:border-0">
                             <td className="px-4 py-3 font-medium text-foreground">{u.name ?? "—"}</td>
                             <td className="px-4 py-3 text-muted-foreground">{u.email ?? u.id}</td>
+                            <td className="px-4 py-3 text-center">
+                              <Badge variant={u.role === "admin" ? "default" : "secondary"}>
+                                {u.role === "admin" ? "Admin" : "Usuário"}
+                              </Badge>
+                            </td>
                             <td className="px-4 py-3 text-center text-foreground">
                               {u.completedLessons.length}/{totalLessons}
                             </td>
@@ -140,6 +176,27 @@ export default function Admin() {
                                 <Progress value={pct} className="h-2 flex-1" />
                                 <span className="w-10 text-right text-xs text-muted-foreground">{pct}%</span>
                               </div>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <Button
+                                size="sm"
+                                variant={u.role === "admin" ? "outline" : "default"}
+                                disabled={isSelf || updatingId === u.id}
+                                onClick={() => toggleRole(u)}
+                                title={isSelf ? "Você não pode alterar a própria permissão" : ""}
+                              >
+                                {u.role === "admin" ? (
+                                  <>
+                                    <ShieldOff className="h-4 w-4" />
+                                    Remover admin
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShieldCheck className="h-4 w-4" />
+                                    Tornar admin
+                                  </>
+                                )}
+                              </Button>
                             </td>
                           </tr>
                         );
