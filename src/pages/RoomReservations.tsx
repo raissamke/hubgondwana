@@ -398,9 +398,12 @@ export default function RoomReservations() {
                       const mine = user?.uid === r.userId;
                       const isFirst = r.roomId === ROOMS[0].id;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={r.id}
-                          className="group absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-[11px] shadow-sm transition-shadow hover:shadow-md"
+                          onClick={() => mine && setConfirmDelete(r)}
+                          disabled={!mine}
+                          className={`group absolute overflow-hidden rounded-md border-l-4 px-2 py-1 text-left text-[11px] shadow-sm transition-all hover:shadow-md ${mine ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
                           style={{
                             top,
                             height: Math.max(height - 2, 22),
@@ -410,24 +413,16 @@ export default function RoomReservations() {
                             borderLeftColor: room.border,
                             color: "hsl(var(--foreground))",
                           }}
-                          title={`${room.label} · ${r.title} · ${r.userName}`}
+                          title={mine ? `Clique para cancelar · ${r.title}` : `${room.label} · ${r.title} · ${r.userName}`}
                         >
                           <div className="flex items-start justify-between gap-1">
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-semibold">{r.title}</p>
                               <p className="truncate text-[10px] opacity-80">{r.userName}</p>
                             </div>
-                            {mine && (
-                              <button
-                                onClick={() => handleDelete(r)}
-                                className="opacity-0 transition-opacity group-hover:opacity-100"
-                                aria-label="Cancelar reserva"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </button>
-                            )}
+                            {mine && <Trash2 className="h-3 w-3 opacity-60 group-hover:opacity-100" />}
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
