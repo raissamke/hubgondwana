@@ -99,14 +99,14 @@ export function DepartureBoard() {
         {destinations.map((dest) => {
           const content = (
             <div className="flex h-full w-full flex-col items-center justify-start gap-2 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
                 {dest.icon}
               </span>
-              <div className="min-w-0 w-full">
-                <p className="truncate text-sm font-semibold text-foreground">
+              <div className="w-full">
+                <p className="text-sm font-semibold leading-tight text-foreground line-clamp-2">
                   {dest.label}
                 </p>
-                <p className="truncate text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground line-clamp-2">
                   {dest.description}
                 </p>
               </div>
@@ -114,7 +114,8 @@ export function DepartureBoard() {
           );
 
           const baseClass =
-            "group flex h-full min-h-[112px] flex-col items-center justify-start rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow";
+            "group flex h-full min-h-[140px] flex-col items-center justify-start rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow";
+
 
           if (dest.disabled) {
             return (
