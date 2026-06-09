@@ -2,14 +2,15 @@ import {
   Clock,
   Globe,
   Briefcase,
-  CloudUpload,
   FileText,
   GraduationCap,
   ShoppingCart,
   RefreshCw,
   DoorOpen,
+  BookOpen,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Destination = {
   icon: React.ReactNode;
