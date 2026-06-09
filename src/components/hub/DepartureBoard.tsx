@@ -50,12 +50,6 @@ const destinations: Destination[] = [
     href: "/documentos",
   },
   {
-    icon: <FileText className="h-5 w-5" />,
-    label: "Documentos",
-    description: "Políticas e termos",
-    href: "/documentos",
-  },
-  {
     icon: <GraduationCap className="h-5 w-5" />,
     label: "Trilha",
     description: "Formação interna",
