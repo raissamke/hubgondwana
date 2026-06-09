@@ -1,4 +1,4 @@
-import { LogOut, ShieldCheck, Users, UserCircle } from "lucide-react";
+import { LogOut, ShieldCheck, Users, UserCircle, Settings } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,15 @@ export function HubNavbar() {
               <span className="hidden sm:inline">Tripulação</span>
             </Link>
           </Button>
+
+          {isAdmin && (
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/biblioteca-pdfs">
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Gestão</span>
+              </Link>
+            </Button>
+          )}
 
           <Button asChild size="sm" variant="ghost">
             <Link to="/perfil">
