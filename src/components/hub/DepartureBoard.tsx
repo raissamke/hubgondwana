@@ -44,11 +44,10 @@ const destinations: Destination[] = [
     external: true,
   },
   {
-    icon: <CloudUpload className="h-5 w-5" />,
-    label: "Drive",
-    description: "Arquivos",
-    href: "https://drive.google.com/drive/u/1/shared-with-me",
-    external: true,
+    icon: <FileText className="h-5 w-5" />,
+    label: "Documentos",
+    description: "Políticas e termos",
+    href: "/documentos",
   },
   {
     icon: <FileText className="h-5 w-5" />,
