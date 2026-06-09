@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
 import Platform from "./pages/Platform";
+import PdfLibrary from "./pages/PdfLibrary";
 import Profile from "./pages/Profile";
 import RoomReservations from "./pages/RoomReservations";
 import Team from "./pages/Team";
