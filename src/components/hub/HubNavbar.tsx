@@ -1,4 +1,4 @@
-import { LogOut, ShieldCheck, Users, UserCircle } from "lucide-react";
+import { LogOut, ShieldCheck, Users, UserCircle, Settings } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
