@@ -76,19 +76,6 @@ const destinations: Destination[] = [
 ];
 
 export function DepartureBoard() {
-  const { isAdmin } = useAuth();
-  const items = isAdmin
-    ? [
-        ...destinations,
-        {
-          icon: <BookOpen className="h-5 w-5" />,
-          label: "Biblioteca | PDFs",
-          description: "Gestão de PDFs",
-          href: "/biblioteca-pdfs",
-        } as Destination,
-      ]
-    : destinations;
-
   return (
     <section className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
       <div className="mb-1">
@@ -101,7 +88,7 @@ export function DepartureBoard() {
       </div>
 
       <div className="mt-4 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
-        {items.map((dest) => {
+        {destinations.map((dest) => {
           const content = (
             <div className="flex h-full w-full flex-col items-center justify-start gap-2 text-center">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
