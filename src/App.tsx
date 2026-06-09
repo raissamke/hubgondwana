@@ -36,6 +36,7 @@ const App = () => (
             <Route path="/perfil" element={<Profile />} />
             <Route path="/perfil/:userId" element={<Profile />} />
             <Route path="/reservas" element={<RoomReservations />} />
+            <Route path="/biblioteca-pdfs" element={<PdfLibrary />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
