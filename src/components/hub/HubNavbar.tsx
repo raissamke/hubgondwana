@@ -29,6 +29,15 @@ export function HubNavbar() {
             </Link>
           </Button>
 
+          {isAdmin && (
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/biblioteca-pdfs">
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Gestão</span>
+              </Link>
+            </Button>
+          )}
+
           <Button asChild size="sm" variant="ghost">
             <Link to="/perfil">
               <UserCircle className="h-4 w-4" />
