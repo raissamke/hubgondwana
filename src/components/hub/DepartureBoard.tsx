@@ -2,14 +2,15 @@ import {
   Clock,
   Globe,
   Briefcase,
-  CloudUpload,
   FileText,
   GraduationCap,
   ShoppingCart,
   RefreshCw,
   DoorOpen,
+  BookOpen,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Destination = {
   icon: React.ReactNode;
@@ -40,13 +41,6 @@ const destinations: Destination[] = [
     label: "Sistema Toogo",
     description: "Gestão operacional",
     href: "https://gondwana.toogo.in/",
-    external: true,
-  },
-  {
-    icon: <CloudUpload className="h-5 w-5" />,
-    label: "Drive",
-    description: "Arquivos",
-    href: "https://drive.google.com/drive/u/1/shared-with-me",
     external: true,
   },
   {
@@ -84,6 +78,19 @@ const destinations: Destination[] = [
 ];
 
 export function DepartureBoard() {
+  const { isAdmin } = useAuth();
+  const items = isAdmin
+    ? [
+        ...destinations,
+        {
+          icon: <BookOpen className="h-5 w-5" />,
+          label: "Biblioteca | PDFs",
+          description: "Gestão de PDFs",
+          href: "/biblioteca-pdfs",
+        } as Destination,
+      ]
+    : destinations;
+
   return (
     <section className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
       <div className="mb-1">
@@ -95,8 +102,8 @@ export function DepartureBoard() {
         </p>
       </div>
 
-      <div className="mt-4 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-9">
-        {destinations.map((dest) => {
+      <div className="mt-4 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
+        {items.map((dest) => {
           const content = (
             <div className="flex h-full w-full flex-col items-center justify-start gap-2 text-center">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-primary/5 text-primary transition-all duration-200 group-hover:bg-primary/10 group-hover:shadow-[0_0_12px_-3px_hsl(var(--primary)/0.3)]">
