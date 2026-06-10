@@ -1,12 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
-import { ArrowLeft, ShieldCheck, ShieldOff, Users } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Users, UsersRound } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { HubNavbar } from "@/components/hub/HubNavbar";
@@ -15,12 +27,21 @@ import { useContentModules } from "@/hooks/useContentModules";
 import { isAdminEmail } from "@/lib/admins";
 import { toast } from "@/hooks/use-toast";
 
+type UserRole = "admin" | "gestor" | "user";
+
 type UserRecord = {
   id: string;
   name?: string;
   email?: string;
   completedLessons: string[];
-  role: "admin" | "user";
+  role: UserRole;
+  subordinateIds: string[];
+};
+
+const roleLabel: Record<UserRole, string> = {
+  admin: "Admin",
+  gestor: "Gestor",
+  user: "Usuário",
 };
 
 export default function Admin() {
@@ -29,6 +50,10 @@ export default function Admin() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [isFetching, setIsFetching] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [teamDialogUser, setTeamDialogUser] = useState<UserRecord | null>(null);
+  const [teamDraft, setTeamDraft] = useState<string[]>([]);
+  const [teamSearch, setTeamSearch] = useState("");
+  const [savingTeam, setSavingTeam] = useState(false);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -41,15 +66,19 @@ export default function Admin() {
           const completed = Array.isArray(data.completedLessons)
             ? data.completedLessons.filter((v: unknown): v is string => typeof v === "string")
             : [];
-          const role = data.role === "admin" || isAdminEmail(data.email)
-            ? "admin"
-            : "user";
+          let role: UserRole = "user";
+          if (data.role === "admin" || isAdminEmail(data.email)) role = "admin";
+          else if (data.role === "gestor") role = "gestor";
+          const subordinateIds = Array.isArray(data.subordinateIds)
+            ? data.subordinateIds.filter((v: unknown): v is string => typeof v === "string")
+            : [];
           return {
             id: d.id,
             name: typeof data.name === "string" ? data.name : undefined,
             email: typeof data.email === "string" ? data.email : undefined,
             completedLessons: completed,
             role,
+            subordinateIds,
           };
         });
         setUsers(records);
@@ -63,14 +92,13 @@ export default function Admin() {
     void fetchUsers();
   }, [isAdmin]);
 
-  async function toggleRole(record: UserRecord) {
-    const newRole = record.role === "admin" ? "user" : "admin";
+  async function changeRole(record: UserRecord, newRole: UserRole) {
     setUpdatingId(record.id);
     try {
       await updateDoc(doc(firebaseDb, "users", record.id), { role: newRole });
       setUsers((prev) => prev.map((u) => (u.id === record.id ? { ...u, role: newRole } : u)));
       toast({
-        title: newRole === "admin" ? "Promovido a Admin" : "Alterado para Usuário",
+        title: `Permissão alterada para ${roleLabel[newRole]}`,
         description: record.name ?? record.email ?? record.id,
       });
     } catch (err) {
@@ -84,6 +112,48 @@ export default function Admin() {
       setUpdatingId(null);
     }
   }
+
+  function openTeamDialog(record: UserRecord) {
+    setTeamDialogUser(record);
+    setTeamDraft(record.subordinateIds);
+    setTeamSearch("");
+  }
+
+  async function saveTeam() {
+    if (!teamDialogUser) return;
+    setSavingTeam(true);
+    try {
+      await updateDoc(doc(firebaseDb, "users", teamDialogUser.id), {
+        subordinateIds: teamDraft,
+      });
+      setUsers((prev) =>
+        prev.map((u) => (u.id === teamDialogUser.id ? { ...u, subordinateIds: teamDraft } : u)),
+      );
+      toast({ title: "Equipe atualizada", description: `${teamDraft.length} colaborador(es)` });
+      setTeamDialogUser(null);
+    } catch (err) {
+      console.error("[admin] save team", err);
+      toast({
+        title: "Erro ao salvar equipe",
+        description: err instanceof Error ? err.message : "Tente novamente",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingTeam(false);
+    }
+  }
+
+  const teamCandidates = useMemo(() => {
+    if (!teamDialogUser) return [];
+    const q = teamSearch.trim().toLowerCase();
+    return users
+      .filter((u) => u.id !== teamDialogUser.id)
+      .filter((u) =>
+        !q ||
+        (u.name ?? "").toLowerCase().includes(q) ||
+        (u.email ?? "").toLowerCase().includes(q),
+      );
+  }, [users, teamDialogUser, teamSearch]);
 
   if (isLoading) {
     return (
@@ -150,7 +220,7 @@ export default function Admin() {
                         <th className="px-4 py-3 text-center font-semibold text-foreground">Permissão</th>
                         <th className="px-4 py-3 text-center font-semibold text-foreground">Aulas</th>
                         <th className="px-4 py-3 text-left font-semibold text-foreground min-w-[160px]">Progresso</th>
-                        <th className="px-4 py-3 text-right font-semibold text-foreground">Ação</th>
+                        <th className="px-4 py-3 text-right font-semibold text-foreground">Equipe</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -159,14 +229,27 @@ export default function Admin() {
                           ? Math.round((u.completedLessons.length / totalLessons) * 100)
                           : 0;
                         const isSelf = u.id === user.uid;
+                        const isImmutableAdmin = isAdminEmail(u.email);
+                        const canManageTeam = u.role === "gestor" || u.role === "admin";
                         return (
                           <tr key={u.id} className="border-b border-border/40 last:border-0">
                             <td className="px-4 py-3 font-medium text-foreground">{u.name ?? "—"}</td>
                             <td className="px-4 py-3 text-muted-foreground">{u.email ?? u.id}</td>
                             <td className="px-4 py-3 text-center">
-                              <Badge variant={u.role === "admin" ? "default" : "secondary"}>
-                                {u.role === "admin" ? "Admin" : "Usuário"}
-                              </Badge>
+                              <Select
+                                value={u.role}
+                                onValueChange={(v) => changeRole(u, v as UserRole)}
+                                disabled={isSelf || isImmutableAdmin || updatingId === u.id}
+                              >
+                                <SelectTrigger className="h-8 w-[120px] mx-auto">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="user">Usuário</SelectItem>
+                                  <SelectItem value="gestor">Gestor</SelectItem>
+                                  <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </td>
                             <td className="px-4 py-3 text-center text-foreground">
                               {u.completedLessons.length}/{totalLessons}
@@ -178,25 +261,17 @@ export default function Admin() {
                               </div>
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <Button
-                                size="sm"
-                                variant={u.role === "admin" ? "outline" : "default"}
-                                disabled={isSelf || updatingId === u.id}
-                                onClick={() => toggleRole(u)}
-                                title={isSelf ? "Você não pode alterar a própria permissão" : ""}
-                              >
-                                {u.role === "admin" ? (
-                                  <>
-                                    <ShieldOff className="h-4 w-4" />
-                                    Remover admin
-                                  </>
-                                ) : (
-                                  <>
-                                    <ShieldCheck className="h-4 w-4" />
-                                    Tornar admin
-                                  </>
-                                )}
-                              </Button>
+                              {canManageTeam ? (
+                                <Button size="sm" variant="outline" onClick={() => openTeamDialog(u)}>
+                                  <UsersRound className="h-4 w-4" />
+                                  {u.subordinateIds.length > 0 ? `${u.subordinateIds.length} pessoa(s)` : "Definir equipe"}
+                                </Button>
+                              ) : (
+                                <Badge variant="secondary" className="opacity-60">
+                                  <ShieldCheck className="h-3 w-3 mr-1" />
+                                  —
+                                </Badge>
+                              )}
                             </td>
                           </tr>
                         );
@@ -212,6 +287,59 @@ export default function Admin() {
             <TrailEditor />
           </TabsContent>
         </Tabs>
+
+        <Dialog open={!!teamDialogUser} onOpenChange={(open) => !open && setTeamDialogUser(null)}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Equipe de {teamDialogUser?.name ?? teamDialogUser?.email}</DialogTitle>
+              <DialogDescription>
+                Selecione os colaboradores que reportam a este gestor. Apenas a equipe selecionada aparecerá em "PDIs da Equipe".
+              </DialogDescription>
+            </DialogHeader>
+            <Input
+              placeholder="Buscar por nome ou email…"
+              value={teamSearch}
+              onChange={(e) => setTeamSearch(e.target.value)}
+            />
+            <ScrollArea className="h-72 rounded-md border border-border">
+              <div className="divide-y divide-border">
+                {teamCandidates.map((c) => {
+                  const checked = teamDraft.includes(c.id);
+                  return (
+                    <label
+                      key={c.id}
+                      className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-muted/40"
+                    >
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(v) => {
+                          setTeamDraft((prev) =>
+                            v ? [...prev, c.id] : prev.filter((id) => id !== c.id),
+                          );
+                        }}
+                      />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-foreground">{c.name ?? "—"}</p>
+                        <p className="text-xs text-muted-foreground">{c.email}</p>
+                      </div>
+                    </label>
+                  );
+                })}
+                {teamCandidates.length === 0 && (
+                  <p className="p-4 text-center text-sm text-muted-foreground">Nenhum usuário encontrado.</p>
+                )}
+              </div>
+            </ScrollArea>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setTeamDialogUser(null)} disabled={savingTeam}>
+                Cancelar
+              </Button>
+              <Button onClick={() => void saveTeam()} disabled={savingTeam}>
+                {savingTeam ? "Salvando…" : "Salvar equipe"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );

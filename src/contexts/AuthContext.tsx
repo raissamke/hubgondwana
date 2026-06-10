@@ -24,7 +24,7 @@ import {
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 import { isAdminEmail } from "@/lib/admins";
 
-export type UserRole = "admin" | "user";
+export type UserRole = "admin" | "gestor" | "user";
 
 type AuthProfile = {
   id: string;
@@ -42,6 +42,8 @@ type AuthContextValue = {
   onboardingProgress: string[];
   isOnboardingComplete: boolean;
   isAdmin: boolean;
+  isGestor: boolean;
+  subordinateIds: string[];
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -52,6 +54,7 @@ type UserDocument = {
   completedLessons?: unknown;
   onboardingProgress?: unknown;
   role?: unknown;
+  subordinateIds?: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -63,12 +66,18 @@ const normalizeStringArray = (value: unknown) =>
     ? value.filter((v): v is string => typeof v === "string")
     : [];
 
+const normalizeRole = (value: unknown): UserRole => {
+  if (value === "admin" || value === "gestor" || value === "user") return value;
+  return "user";
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
   const [role, setRole] = useState<UserRole>("user");
+  const [subordinateIds, setSubordinateIds] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
 
@@ -88,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
       setRole("user");
+      setSubordinateIds([]);
       setIsProfileLoading(false);
       return;
     }
@@ -96,7 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userDocumentReference = getUserDocumentReference(user.uid);
 
-    // Always persist/refresh basic profile info on login (merge)
     void setDoc(
       userDocumentReference,
       {
@@ -119,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: user.email ?? null,
             avatarUrl: user.photoURL ?? null,
             role: isAdminEmail(user.email) ? "admin" : "user",
+            subordinateIds: [],
           }).catch(() => {
             setCompletedLessons([]);
             setOnboardingProgress([]);
@@ -130,8 +140,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeStringArray(data.completedLessons));
         setOnboardingProgress(normalizeStringArray(data.onboardingProgress));
-        const storedRole = data.role === "admin" ? "admin" : "user";
-        setRole(storedRole);
+        setRole(normalizeRole(data.role));
+        setSubordinateIds(normalizeStringArray(data.subordinateIds));
         setIsProfileLoading(false);
       },
       () => {
@@ -167,6 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isLoading = !isAuthResolved || isProfileLoading;
   const isOnboardingComplete = onboardingProgress.length >= 8;
   const isAdmin = role === "admin" || isAdminEmail(user?.email);
+  const isGestor = role === "gestor" || isAdmin;
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -184,11 +195,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onboardingProgress,
     isOnboardingComplete,
     isAdmin,
+    isGestor,
+    subordinateIds,
     isLoading,
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isAdmin, isLoading, isOnboardingComplete, onboardingProgress, role, signInWithGoogle, signOutUser, user]);
+  }), [accessToken, completeLesson, completedLessons, isAdmin, isGestor, isLoading, isOnboardingComplete, onboardingProgress, role, signInWithGoogle, signOutUser, subordinateIds, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

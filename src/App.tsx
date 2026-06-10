@@ -14,6 +14,9 @@ import NotFound from "./pages/NotFound";
 import Onboarding from "./pages/Onboarding";
 import Platform from "./pages/Platform";
 import PdfLibrary from "./pages/PdfLibrary";
+import PdiDetail from "./pages/PdiDetail";
+import Pdis from "./pages/Pdis";
+import MyPdi from "./pages/MyPdi";
 import Profile from "./pages/Profile";
 import RoomReservations from "./pages/RoomReservations";
 import Team from "./pages/Team";
@@ -37,6 +40,9 @@ const App = () => (
             <Route path="/perfil/:userId" element={<Profile />} />
             <Route path="/reservas" element={<RoomReservations />} />
             <Route path="/biblioteca-pdfs" element={<PdfLibrary />} />
+            <Route path="/pdis" element={<Pdis />} />
+            <Route path="/pdis/:userId" element={<PdiDetail />} />
+            <Route path="/meu-pdi" element={<MyPdi />} />
             <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="*" element={<NotFound />} />
