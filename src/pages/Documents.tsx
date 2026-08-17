@@ -186,6 +186,12 @@ export default function Documents() {
       return;
     }
 
+    const payload = {
+      title: form.title.trim(),
+      driveUrl: form.driveUrl.trim(),
+      version: Number(form.version),
+    };
+
     setSaving(true);
     try {
       if (isFallback) {
@@ -193,13 +199,12 @@ export default function Documents() {
         await seedDefaultDocuments();
       }
 
-      if (editingDoc && !isFallback) {
-        await updateDocument(editingDoc.id, parsed.data);
-      } else if (editingDoc && isFallback) {
-        await updateDocument(editingDoc.id, parsed.data);
+      if (editingDoc) {
+        await updateDocument(editingDoc.id, payload);
       } else {
-        await createDocument({ ...parsed.data, order: documents.length });
+        await createDocument({ ...payload, order: documents.length });
       }
+
       toast.success("Documento salvo com sucesso.");
       setEditorOpen(false);
     } catch (err) {
