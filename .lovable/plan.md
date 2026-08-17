@@ -1,37 +1,53 @@
-# Plano
+# Plano — Documentos Internos editáveis pelo admin + correção da ciência
 
-## 1. Ajustes em "Acessos do Terminal" (`src/components/hub/DepartureBoard.tsx`)
-- Remover o card **Drive** da lista `destinations`.
-- Reorganizar o grid para exibir os botões em **2 linhas** com boa distribuição:
-  - Mobile: 2 colunas
-  - Tablet (sm): 3 colunas
-  - Desktop (lg+): 4 colunas (resultando em 2 linhas de 4 com os 8 itens restantes — Bater Ponto, Site, Toogo, Documentos, Trilha, Compras, Revezamento, Reserva Salas; admins ganham um 9º card "Biblioteca PDF" que entra na 3ª linha ou se ajusta automaticamente).
-- Adicionar **card condicional** visível só para admins (`isAdmin` via `useAuth`): "Biblioteca | PDFs" → `/biblioteca-pdfs`, com ícone `BookOpen` ou `FileStack`.
+## 1. Corrigir "Erro ao registrar ciência"
 
-## 2. Nova página: Biblioteca de PDFs (`src/pages/PdfLibrary.tsx`)
-- Rota nova `/biblioteca-pdfs` em `src/App.tsx`, dentro de `ProtectedRoute`.
-- **Acesso**: leitura liberada para qualquer usuário logado; ações de adicionar/excluir só para `isAdmin`.
-- **Layout**: HubNavbar + container com título "Biblioteca | PDFs", botão "Adicionar PDF" (admin) e grid de cards (nome do documento + botão "Abrir" que abre o link do Drive em nova aba; admin vê também botão excluir com confirmação).
-- **Formulário (admin)**: Dialog com:
-  - Campo `nome` (zod: 1–120 chars, trim)
-  - Campo `linkDrive` (zod: URL válida do `drive.google.com`)
-  - Salvar grava em Firestore.
-- **Persistência (Firestore)**: nova coleção `pdfLibrary` com documentos `{ id, nome, linkDrive, createdAt, createdBy, createdByName }`. Listagem em tempo real via `onSnapshot` ordenada por `createdAt desc`.
-- **Validação**: schema zod no client antes de gravar; mensagens de erro via `toast`.
-- **Confirmação de exclusão**: `AlertDialog` reutilizando o padrão usado em RoomReservations.
+Hoje a ciência é gravada em `document_acceptances` com o ID `${userId}_${documentId}` (`src/lib/documents.ts`). A causa exata ainda não está confirmada — as duas hipóteses são regras do Firestore bloqueando a escrita nessa coleção ou falha silenciosa de rede.
 
-## 3. Regras do Firestore (instrução para o usuário)
-Adicionar à console do Firebase a regra:
-```
-match /pdfLibrary/{doc} {
+Ações:
+- Exibir no `toast` a mensagem real do erro (`err.code` / `err.message`) em vez do texto genérico, para identificar na hora se é `permission-denied`.
+- Se for permissão (mais provável), aplicar no Firebase Console a regra:
+
+```text
+match /document_acceptances/{id} {
   allow read: if request.auth != null;
-  allow write: if request.auth != null && request.auth.token.email == 'marketing@gondwanabrasil.com.br';
+  allow create: if request.auth != null
+                && request.resource.data.userId == request.auth.uid;
+  allow update, delete: if false;
 }
 ```
-(O usuário precisa colar manualmente — manteremos a checagem `isAdmin` também no client para UX.)
+
+- Manter o envio de e-mail via EmailJS exatamente como está (dispara após a gravação bem-sucedida).
+
+## 2. Documentos internos gerenciáveis pelo admin
+
+Hoje a lista de documentos é fixa no código (array `DOCUMENTS`). Passa a vir do Firestore.
+
+- Nova coleção `internal_documents`: `{ id, title, driveUrl, embedUrl, version, order, createdAt, updatedAt }`.
+- `src/lib/documents.ts`: substituir `getDocuments()` por assinatura em tempo real (`onSnapshot`, ordenada por `order`) + funções `createDocument`, `updateDocument`, `deleteDocument`. Se a coleção estiver vazia, usar os 2 documentos atuais como fallback/semente inicial.
+- Normalizar o link do Drive para URL de `/preview` automaticamente (mesmo padrão já usado no editor de trilha).
+
+## 3. Interface de administração
+
+Na própria página `/documentos`, visível apenas para admin (`isAdmin` do `useAuth`):
+- Botão **Adicionar documento** abrindo um Dialog com: título, link do Drive, versão.
+- Em cada card: botões **Editar** (mesmo Dialog preenchido) e **Excluir** (AlertDialog de confirmação).
+- Validação com zod: título 1–120 chars; link precisa ser URL válida do `drive.google.com`; versão inteira ≥ 1.
+- Ao aumentar a versão de um documento, as ciências antigas continuam registradas, mas o card volta a aparecer como "Pendente" (comparação por `documentId + versão`).
+
+## 4. Regras do Firestore (aplicar no Console)
+
+```text
+match /internal_documents/{id} {
+  allow read: if request.auth != null;
+  allow write: if request.auth.token.email in [
+    "marketing@gondwanabrasil.com.br",
+    "camila@gondwanabrasil.com.br",
+    "marina@gondwanabrasil.com.br"
+  ];
+}
+```
 
 ## Arquivos afetados
-- `src/components/hub/DepartureBoard.tsx` — remover Drive, ajustar grid, card admin condicional
-- `src/pages/PdfLibrary.tsx` — novo
-- `src/App.tsx` — registrar rota `/biblioteca-pdfs`
-- (memória) atualizar `mem://features/terminal-access-panel` para refletir remoção do Drive e adição da Biblioteca PDF
+- `src/lib/documents.ts` — CRUD + snapshot em tempo real, normalização de link
+- `src/pages/Documents.tsx` — ações de admin, dialogs, mensagem de erro detalhada
