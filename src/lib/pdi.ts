@@ -20,10 +20,28 @@ export type Pdi = {
   titulo: string;
   descricao: string;
   comentariosColaborador: string;
+  cicloInicio: string | null;
+  cicloFim: string | null;
   createdBy: string;
   createdByName: string | null;
   createdAt?: { seconds: number } | null;
 };
+
+/** Formata "2026-03-15" como "15/03/2026". */
+export const formatCycleDate = (value?: string | null) => {
+  if (!value) return null;
+  const [year, month, day] = value.split("-");
+  if (!year || !month || !day) return value;
+  return `${day}/${month}/${year}`;
+};
+
+export const formatCycleRange = (inicio?: string | null, fim?: string | null) => {
+  const start = formatCycleDate(inicio);
+  const end = formatCycleDate(fim);
+  if (start && end) return `${start} — ${end}`;
+  return start ?? end ?? null;
+};
+
 
 export type Meta = {
   id: string;

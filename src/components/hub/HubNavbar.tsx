@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ClipboardList, FileStack, LogOut, ShieldCheck, Users, UserCircle, Settings } from "lucide-react";
+import { ChevronDown, ClipboardList, FileSpreadsheet, FileStack, LogOut, ShieldCheck, Users, UserCircle, Settings } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,13 @@ export function HubNavbar() {
                       PDIs da Equipe
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/relatorio-leituras" className="cursor-pointer">
+                      <FileSpreadsheet className="mr-2 h-4 w-4" />
+                      Relatório de Leitura
+                    </Link>
+                  </DropdownMenuItem>
+
                   {isAdmin && (
                     <>
                       <DropdownMenuItem asChild>
