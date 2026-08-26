@@ -154,6 +154,35 @@ export async function getAcceptedDocKeys(userId: string): Promise<Set<string>> {
   return keys;
 }
 
+export type DocumentAcceptance = {
+  userId: string;
+  documentId: string;
+  version: number;
+  userEmail: string;
+  acceptedAt: Date | null;
+};
+
+/** Todas as ciências registradas (usado no relatório de leitura). */
+export async function getAllAcceptances(): Promise<DocumentAcceptance[]> {
+  const snap = await getDocs(collection(firebaseDb, COLLECTION));
+  return snap.docs.map((d) => {
+    const data = d.data() as {
+      userId?: string;
+      documentId?: string;
+      version?: number;
+      userEmail?: string;
+      acceptedAt?: { toDate?: () => Date };
+    };
+    return {
+      userId: data.userId ?? "",
+      documentId: data.documentId ?? "",
+      version: typeof data.version === "number" ? data.version : 1,
+      userEmail: data.userEmail ?? "",
+      acceptedAt: data.acceptedAt?.toDate?.() ?? null,
+    };
+  });
+}
+
 export async function acceptDocument(
   userId: string,
   userEmail: string,
@@ -169,3 +198,4 @@ export async function acceptDocument(
     acceptedAt: Timestamp.now(),
   });
 }
+
