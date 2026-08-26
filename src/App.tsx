@@ -7,6 +7,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import Admin from "./pages/Admin";
 import Documents from "./pages/Documents";
+import DocumentReport from "./pages/DocumentReport";
+
 import Hub from "./pages/Hub";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
@@ -35,6 +37,8 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/platform" element={<Platform />} />
             <Route path="/documentos" element={<Documents />} />
+            <Route path="/relatorio-leituras" element={<DocumentReport />} />
+
             <Route path="/tripulacao" element={<Team />} />
             <Route path="/perfil" element={<Profile />} />
             <Route path="/perfil/:userId" element={<Profile />} />
