@@ -83,9 +83,8 @@ export default function Documents() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<InternalDocument | null>(null);
 
-  useEffect(() => {
-    emailjs.init(EMAILJS_PUBLIC_KEY);
-  }, []);
+
+
 
   useEffect(() => {
     const unsubscribe = subscribeToDocuments((docs, fallback) => {
