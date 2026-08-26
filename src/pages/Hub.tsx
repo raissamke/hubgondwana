@@ -6,7 +6,6 @@ import { NewsRadar } from "@/components/hub/NewsRadar";
 import { BirthdayBar } from "@/components/hub/BirthdayBar";
 import { CommunityFeed } from "@/components/hub/CommunityFeed";
 import { CalendarSection } from "@/components/hub/CalendarSection";
-import { CrewRanking } from "@/components/hub/CrewRanking";
 import { HubTutorialDialog } from "@/components/hub/HubTutorialDialog";
 
 export default function Hub() {
@@ -20,10 +19,9 @@ export default function Hub() {
       <main className="container max-w-5xl space-y-10 py-8 pb-20">
         <HeroSection userName={userName} />
         <DepartureBoard />
+        <CommunityFeed />
         <NewsRadar />
         <BirthdayBar />
-        <CrewRanking />
-        <CommunityFeed />
         <CalendarSection />
       </main>
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
@@ -32,3 +30,4 @@ export default function Hub() {
     </div>
   );
 }
+
