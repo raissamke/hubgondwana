@@ -43,9 +43,8 @@ import {
   type InternalDocument,
 } from "@/lib/documents";
 import { toast } from "sonner";
-import emailjs from "@emailjs/browser";
+import { supabase } from "@/integrations/supabase/client";
 
-const EMAILJS_PUBLIC_KEY = "a5AnQdPcBowJefr40";
 
 const documentSchema = z.object({
   title: z.string().trim().min(1, "Informe o título").max(120, "Máximo de 120 caracteres"),
