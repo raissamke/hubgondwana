@@ -140,16 +140,21 @@ export default function Documents() {
       );
 
       try {
-        await emailjs.send("service_y40l2fe", "template_fiawq1h", {
-          user_name: user.displayName ?? user.email ?? "Usuário",
-          user_email: user.email ?? "",
-          document_name: activeDoc.title,
-          date: new Date().toLocaleString("pt-BR"),
+        const { error } = await supabase.functions.invoke("send-acceptance-receipt", {
+          body: {
+            toEmail: user.email ?? "",
+            toName: user.displayName ?? user.email ?? "Colaborador",
+            documentTitle: activeDoc.title,
+            version: activeDoc.version,
+            acceptedAt: new Date().toLocaleString("pt-BR"),
+          },
         });
+        if (error) throw error;
       } catch (emailErr) {
-        console.error("EmailJS falhou:", emailErr);
-        toast.error("Ciência registrada, mas falha ao enviar e-mail.");
+        console.error("Comprovante por e-mail falhou:", emailErr);
+        toast.error("Ciência registrada, mas falha ao enviar o comprovante por e-mail.");
       }
+
 
       toast.success("Confirmação de ciência registrada com sucesso.");
       closeDoc();
