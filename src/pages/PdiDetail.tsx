@@ -457,12 +457,18 @@ function PdiCard({
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1 min-w-0">
           <h2 className="font-display text-xl text-foreground">{pdi.titulo}</h2>
+          {formatCycleRange(pdi.cicloInicio, pdi.cicloFim) && (
+            <p className="mt-1 text-xs font-medium uppercase tracking-wide text-primary">
+              Ciclo: {formatCycleRange(pdi.cicloInicio, pdi.cicloFim)}
+            </p>
+          )}
           {pdi.descricao && (
             <p className="mt-1 text-sm text-muted-foreground whitespace-pre-wrap">{pdi.descricao}</p>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
             Criado por {pdi.createdByName ?? "—"} · {metas.length} meta(s) · {concluidas} concluída(s)
           </p>
+
         </div>
         {canManageFull && (
           <AlertDialog>
