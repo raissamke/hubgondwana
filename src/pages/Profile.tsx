@@ -8,8 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Pencil, Save, X } from "lucide-react";
-import { DEPARTMENTS, PROFILE_FIELDS, emptyProfile, type UserProfile } from "@/lib/profile";
+import { daysInMonth, formatBirthday, MONTHS } from "@/lib/birthdays";
+import {
+  DEPARTMENTS,
+  PROFILE_FIELDS,
+  emptyProfile,
+  type TextProfileField,
+  type UserProfile,
+} from "@/lib/profile";
+
 
 export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
@@ -40,16 +49,28 @@ export default function Profile() {
           setDisplayName(data.name || "");
           setEmail(data.email || "");
           setAvatarUrl(data.photoURL || data.avatarUrl || "");
+          const stored = (data.profile ?? {}) as Partial<Record<string, unknown>>;
           const p: UserProfile = { ...emptyProfile };
-          for (const key of Object.keys(emptyProfile) as (keyof UserProfile)[]) {
-            if (data.profile?.[key]) p[key] = data.profile[key];
+          for (const field of PROFILE_FIELDS) {
+            const value = stored[field.key];
+            if (typeof value === "string" && value) {
+              // department é um union de strings; o cast é seguro pois só gravamos valores válidos
+              (p as Record<string, unknown>)[field.key] = value;
+            }
           }
+          if (typeof stored.dia_aniversario === "number") p.dia_aniversario = stored.dia_aniversario;
+          if (typeof stored.mes_aniversario === "number") p.mes_aniversario = stored.mes_aniversario;
+          if (typeof stored.mostrar_aniversario === "boolean") {
+            p.mostrar_aniversario = stored.mostrar_aniversario;
+          }
+          if (typeof stored.photoURL === "string" && stored.photoURL) p.photoURL = stored.photoURL;
           if (!p.photoURL && (data.photoURL || data.avatarUrl)) {
             p.photoURL = data.photoURL || data.avatarUrl || "";
           }
           setProfile(p);
           setDraft(p);
         }
+
       } catch {
         // ignore
       } finally {
@@ -75,9 +96,38 @@ export default function Profile() {
     }
   };
 
-  const updateField = (key: keyof UserProfile, value: string) => {
+  const updateField = (key: TextProfileField, value: string) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
+
+  const NO_VALUE = "__none__";
+  const birthdayMonth = editing ? draft.mes_aniversario : profile.mes_aniversario;
+  const birthdayDay = editing ? draft.dia_aniversario : profile.dia_aniversario;
+  const availableDays = Array.from(
+    { length: daysInMonth(draft.mes_aniversario ?? 0) },
+    (_, i) => i + 1,
+  );
+
+  const setBirthdayMonth = (value: string) => {
+    const month = value === NO_VALUE ? null : Number(value);
+    setDraft((prev) => {
+      const maxDay = month ? daysInMonth(month) : 31;
+      return {
+        ...prev,
+        mes_aniversario: month,
+        dia_aniversario:
+          prev.dia_aniversario && prev.dia_aniversario > maxDay ? maxDay : prev.dia_aniversario,
+      };
+    });
+  };
+
+  const setBirthdayDay = (value: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      dia_aniversario: value === NO_VALUE ? null : Number(value),
+    }));
+  };
+
 
   if (loading) {
     return (
@@ -140,6 +190,67 @@ export default function Profile() {
 
         {/* Fields */}
         <div className="space-y-5">
+          {(editing || (birthdayDay && birthdayMonth)) && (
+            <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-foreground">
+                <span>🎂</span> Aniversário
+              </label>
+
+              {editing ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Select
+                      value={draft.dia_aniversario ? String(draft.dia_aniversario) : NO_VALUE}
+                      onValueChange={setBirthdayDay}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Dia" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        <SelectItem value={NO_VALUE}>Dia</SelectItem>
+                        {availableDays.map((d) => (
+                          <SelectItem key={d} value={String(d)}>{d}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    <Select
+                      value={draft.mes_aniversario ? String(draft.mes_aniversario) : NO_VALUE}
+                      onValueChange={setBirthdayMonth}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Mês" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        <SelectItem value={NO_VALUE}>Mês</SelectItem>
+                        {MONTHS.map((m, i) => (
+                          <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                    <span className="text-xs text-muted-foreground">
+                      Mostrar meu aniversário no Hub
+                    </span>
+                    <Switch
+                      checked={draft.mostrar_aniversario}
+                      onCheckedChange={(checked) =>
+                        setDraft((prev) => ({ ...prev, mostrar_aniversario: checked }))
+                      }
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {formatBirthday(birthdayDay as number, birthdayMonth as number)}
+                </p>
+              )}
+            </div>
+          )}
+
+
           {PROFILE_FIELDS.map((field) => {
             const value = editing ? draft[field.key] : profile[field.key];
 
