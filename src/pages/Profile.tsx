@@ -40,16 +40,28 @@ export default function Profile() {
           setDisplayName(data.name || "");
           setEmail(data.email || "");
           setAvatarUrl(data.photoURL || data.avatarUrl || "");
+          const stored = (data.profile ?? {}) as Partial<Record<string, unknown>>;
           const p: UserProfile = { ...emptyProfile };
-          for (const key of Object.keys(emptyProfile) as (keyof UserProfile)[]) {
-            if (data.profile?.[key]) p[key] = data.profile[key];
+          for (const field of PROFILE_FIELDS) {
+            const value = stored[field.key];
+            if (typeof value === "string" && value) {
+              // department é um union de strings; o cast é seguro pois só gravamos valores válidos
+              (p as Record<string, unknown>)[field.key] = value;
+            }
           }
+          if (typeof stored.dia_aniversario === "number") p.dia_aniversario = stored.dia_aniversario;
+          if (typeof stored.mes_aniversario === "number") p.mes_aniversario = stored.mes_aniversario;
+          if (typeof stored.mostrar_aniversario === "boolean") {
+            p.mostrar_aniversario = stored.mostrar_aniversario;
+          }
+          if (typeof stored.photoURL === "string" && stored.photoURL) p.photoURL = stored.photoURL;
           if (!p.photoURL && (data.photoURL || data.avatarUrl)) {
             p.photoURL = data.photoURL || data.avatarUrl || "";
           }
           setProfile(p);
           setDraft(p);
         }
+
       } catch {
         // ignore
       } finally {
