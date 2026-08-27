@@ -127,12 +127,19 @@ export default function PdiDetail() {
           descricao: typeof data.descricao === "string" ? data.descricao : "",
           comentariosColaborador:
             typeof data.comentariosColaborador === "string" ? data.comentariosColaborador : "",
+          cicloInicio: typeof data.cicloInicio === "string" ? data.cicloInicio : null,
+          cicloFim: typeof data.cicloFim === "string" ? data.cicloFim : null,
           createdBy: typeof data.createdBy === "string" ? data.createdBy : "",
           createdByName: typeof data.createdByName === "string" ? data.createdByName : null,
           createdAt: data.createdAt ?? null,
         };
       });
-      list.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+      list.sort(
+        (a, b) =>
+          (b.cicloInicio ?? "").localeCompare(a.cicloInicio ?? "") ||
+          (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0),
+      );
+
       setPdis(list);
       setFetching(false);
     });
