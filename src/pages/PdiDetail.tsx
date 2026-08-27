@@ -88,7 +88,10 @@ export default function PdiDetail() {
   const [newPdiOpen, setNewPdiOpen] = useState(false);
   const [newPdiTitulo, setNewPdiTitulo] = useState("");
   const [newPdiDescricao, setNewPdiDescricao] = useState("");
+  const [newPdiCicloInicio, setNewPdiCicloInicio] = useState("");
+  const [newPdiCicloFim, setNewPdiCicloFim] = useState("");
   const [savingPdi, setSavingPdi] = useState(false);
+
 
   const isSelf = !!user && user.uid === userId;
   const isSubordinate = !!userId && subordinateIds.includes(userId);
