@@ -61,7 +61,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { toast } from "@/hooks/use-toast";
 import {
+  formatCycleRange,
   isValidUrl,
+
   META_STATUS_BADGE,
   META_STATUS_LABEL,
   type Meta,
@@ -88,7 +90,10 @@ export default function PdiDetail() {
   const [newPdiOpen, setNewPdiOpen] = useState(false);
   const [newPdiTitulo, setNewPdiTitulo] = useState("");
   const [newPdiDescricao, setNewPdiDescricao] = useState("");
+  const [newPdiCicloInicio, setNewPdiCicloInicio] = useState("");
+  const [newPdiCicloFim, setNewPdiCicloFim] = useState("");
   const [savingPdi, setSavingPdi] = useState(false);
+
 
   const isSelf = !!user && user.uid === userId;
   const isSubordinate = !!userId && subordinateIds.includes(userId);
@@ -127,12 +132,19 @@ export default function PdiDetail() {
           descricao: typeof data.descricao === "string" ? data.descricao : "",
           comentariosColaborador:
             typeof data.comentariosColaborador === "string" ? data.comentariosColaborador : "",
+          cicloInicio: typeof data.cicloInicio === "string" ? data.cicloInicio : null,
+          cicloFim: typeof data.cicloFim === "string" ? data.cicloFim : null,
           createdBy: typeof data.createdBy === "string" ? data.createdBy : "",
           createdByName: typeof data.createdByName === "string" ? data.createdByName : null,
           createdAt: data.createdAt ?? null,
         };
       });
-      list.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+      list.sort(
+        (a, b) =>
+          (b.cicloInicio ?? "").localeCompare(a.cicloInicio ?? "") ||
+          (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0),
+      );
+
       setPdis(list);
       setFetching(false);
     });
@@ -177,6 +189,14 @@ export default function PdiDetail() {
       toast({ title: "Informe o título do PDI", variant: "destructive" });
       return;
     }
+    if (!newPdiCicloInicio) {
+      toast({ title: "Informe a data de início do ciclo", variant: "destructive" });
+      return;
+    }
+    if (newPdiCicloFim && newPdiCicloFim < newPdiCicloInicio) {
+      toast({ title: "A data final deve ser posterior à inicial", variant: "destructive" });
+      return;
+    }
     setSavingPdi(true);
     try {
       await addDoc(collection(firebaseDb, "pdis"), {
@@ -184,6 +204,8 @@ export default function PdiDetail() {
         titulo,
         descricao: newPdiDescricao.trim(),
         comentariosColaborador: "",
+        cicloInicio: newPdiCicloInicio,
+        cicloFim: newPdiCicloFim || null,
         createdBy: user.uid,
         createdByName: profile?.name ?? null,
         createdAt: serverTimestamp(),
@@ -192,8 +214,11 @@ export default function PdiDetail() {
       setNewPdiOpen(false);
       setNewPdiTitulo("");
       setNewPdiDescricao("");
+      setNewPdiCicloInicio("");
+      setNewPdiCicloFim("");
     } catch (err) {
       console.error("[pdi] create", err);
+
       toast({
         title: "Erro ao criar PDI",
         description: err instanceof Error ? err.message : "Tente novamente",
@@ -268,6 +293,25 @@ export default function PdiDetail() {
                         maxLength={120}
                       />
                     </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="boarding-label">Início do ciclo</label>
+                        <Input
+                          type="date"
+                          value={newPdiCicloInicio}
+                          onChange={(e) => setNewPdiCicloInicio(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="boarding-label">Fim do ciclo (opcional)</label>
+                        <Input
+                          type="date"
+                          value={newPdiCicloFim}
+                          onChange={(e) => setNewPdiCicloFim(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
                     <div>
                       <label className="boarding-label">Descrição (opcional)</label>
                       <Textarea
@@ -415,12 +459,18 @@ function PdiCard({
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1 min-w-0">
           <h2 className="font-display text-xl text-foreground">{pdi.titulo}</h2>
+          {formatCycleRange(pdi.cicloInicio, pdi.cicloFim) && (
+            <p className="mt-1 text-xs font-medium uppercase tracking-wide text-primary">
+              Ciclo: {formatCycleRange(pdi.cicloInicio, pdi.cicloFim)}
+            </p>
+          )}
           {pdi.descricao && (
             <p className="mt-1 text-sm text-muted-foreground whitespace-pre-wrap">{pdi.descricao}</p>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
             Criado por {pdi.createdByName ?? "—"} · {metas.length} meta(s) · {concluidas} concluída(s)
           </p>
+
         </div>
         {canManageFull && (
           <AlertDialog>
