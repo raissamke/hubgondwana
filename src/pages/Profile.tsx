@@ -190,6 +190,67 @@ export default function Profile() {
 
         {/* Fields */}
         <div className="space-y-5">
+          {(editing || (birthdayDay && birthdayMonth)) && (
+            <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-foreground">
+                <span>🎂</span> Aniversário
+              </label>
+
+              {editing ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Select
+                      value={draft.dia_aniversario ? String(draft.dia_aniversario) : NO_VALUE}
+                      onValueChange={setBirthdayDay}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Dia" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        <SelectItem value={NO_VALUE}>Dia</SelectItem>
+                        {availableDays.map((d) => (
+                          <SelectItem key={d} value={String(d)}>{d}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    <Select
+                      value={draft.mes_aniversario ? String(draft.mes_aniversario) : NO_VALUE}
+                      onValueChange={setBirthdayMonth}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Mês" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        <SelectItem value={NO_VALUE}>Mês</SelectItem>
+                        {MONTHS.map((m, i) => (
+                          <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                    <span className="text-xs text-muted-foreground">
+                      Mostrar meu aniversário no Hub
+                    </span>
+                    <Switch
+                      checked={draft.mostrar_aniversario}
+                      onCheckedChange={(checked) =>
+                        setDraft((prev) => ({ ...prev, mostrar_aniversario: checked }))
+                      }
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {formatBirthday(birthdayDay as number, birthdayMonth as number)}
+                </p>
+              )}
+            </div>
+          )}
+
+
           {PROFILE_FIELDS.map((field) => {
             const value = editing ? draft[field.key] : profile[field.key];
 
