@@ -291,6 +291,25 @@ export default function PdiDetail() {
                         maxLength={120}
                       />
                     </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="boarding-label">Início do ciclo</label>
+                        <Input
+                          type="date"
+                          value={newPdiCicloInicio}
+                          onChange={(e) => setNewPdiCicloInicio(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="boarding-label">Fim do ciclo (opcional)</label>
+                        <Input
+                          type="date"
+                          value={newPdiCicloFim}
+                          onChange={(e) => setNewPdiCicloFim(e.target.value)}
+                        />
+                      </div>
+                    </div>
+
                     <div>
                       <label className="boarding-label">Descrição (opcional)</label>
                       <Textarea
