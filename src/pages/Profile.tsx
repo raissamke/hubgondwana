@@ -87,9 +87,38 @@ export default function Profile() {
     }
   };
 
-  const updateField = (key: keyof UserProfile, value: string) => {
+  const updateField = (key: TextProfileField, value: string) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
+
+  const NO_VALUE = "__none__";
+  const birthdayMonth = editing ? draft.mes_aniversario : profile.mes_aniversario;
+  const birthdayDay = editing ? draft.dia_aniversario : profile.dia_aniversario;
+  const availableDays = Array.from(
+    { length: daysInMonth(draft.mes_aniversario ?? 0) },
+    (_, i) => i + 1,
+  );
+
+  const setBirthdayMonth = (value: string) => {
+    const month = value === NO_VALUE ? null : Number(value);
+    setDraft((prev) => {
+      const maxDay = month ? daysInMonth(month) : 31;
+      return {
+        ...prev,
+        mes_aniversario: month,
+        dia_aniversario:
+          prev.dia_aniversario && prev.dia_aniversario > maxDay ? maxDay : prev.dia_aniversario,
+      };
+    });
+  };
+
+  const setBirthdayDay = (value: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      dia_aniversario: value === NO_VALUE ? null : Number(value),
+    }));
+  };
+
 
   if (loading) {
     return (
