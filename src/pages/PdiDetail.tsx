@@ -187,6 +187,14 @@ export default function PdiDetail() {
       toast({ title: "Informe o título do PDI", variant: "destructive" });
       return;
     }
+    if (!newPdiCicloInicio) {
+      toast({ title: "Informe a data de início do ciclo", variant: "destructive" });
+      return;
+    }
+    if (newPdiCicloFim && newPdiCicloFim < newPdiCicloInicio) {
+      toast({ title: "A data final deve ser posterior à inicial", variant: "destructive" });
+      return;
+    }
     setSavingPdi(true);
     try {
       await addDoc(collection(firebaseDb, "pdis"), {
@@ -194,6 +202,8 @@ export default function PdiDetail() {
         titulo,
         descricao: newPdiDescricao.trim(),
         comentariosColaborador: "",
+        cicloInicio: newPdiCicloInicio,
+        cicloFim: newPdiCicloFim || null,
         createdBy: user.uid,
         createdByName: profile?.name ?? null,
         createdAt: serverTimestamp(),
@@ -202,8 +212,11 @@ export default function PdiDetail() {
       setNewPdiOpen(false);
       setNewPdiTitulo("");
       setNewPdiDescricao("");
+      setNewPdiCicloInicio("");
+      setNewPdiCicloFim("");
     } catch (err) {
       console.error("[pdi] create", err);
+
       toast({
         title: "Erro ao criar PDI",
         description: err instanceof Error ? err.message : "Tente novamente",
