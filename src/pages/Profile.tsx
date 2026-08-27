@@ -8,8 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Pencil, Save, X } from "lucide-react";
-import { DEPARTMENTS, PROFILE_FIELDS, emptyProfile, type UserProfile } from "@/lib/profile";
+import { daysInMonth, formatBirthday, MONTHS } from "@/lib/birthdays";
+import {
+  DEPARTMENTS,
+  PROFILE_FIELDS,
+  emptyProfile,
+  type TextProfileField,
+  type UserProfile,
+} from "@/lib/profile";
+
 
 export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
