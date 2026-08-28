@@ -77,6 +77,34 @@ const destinations: Destination[] = [
     description: "Salas de reunião",
     href: "/reservas",
   },
+  {
+    icon: <BookOpen className="h-5 w-5" />,
+    label: "Plantão (Playbook)",
+    description: "Procedimentos operacionais",
+    href: "https://script.google.com/a/macros/gondwanabrasil.com.br/s/AKfycbwqmv1s2RAfWPWi81bNKoJ6BDWkSzOBl7pme3Uov7Ib5MxzLpH5nMrEPOAtDbad-bph/exec",
+    external: true,
+  },
+  {
+    icon: <BarChart3 className="h-5 w-5" />,
+    label: "Indicadores (Operações FIT)",
+    description: "Métricas da operação",
+    href: "https://script.google.com/a/macros/gondwanabrasil.com.br/s/AKfycbzAmW8xWBzEs6TPYC8GMHzVFUjFYSV_O-BYbXxkWcaG_B1gcbmYfXGT-yz6dTkuoEB8/exec",
+    external: true,
+  },
+  {
+    icon: <ClipboardCheck className="h-5 w-5" />,
+    label: "Reconfirmações (Dashboard)",
+    description: "Acompanhamento de reservas",
+    href: "https://script.google.com/a/macros/gondwanabrasil.com.br/s/AKfycbzoU7nC1zMdHDRNNHfceDoQgwO-iKh1JC3spSRWRJUfDN4nI99WWBlPg5TInpJELMj4Hw/exec",
+    external: true,
+  },
+  {
+    icon: <CalendarDays className="h-5 w-5" />,
+    label: "Feriados (Calendário)",
+    description: "Calendário de feriados",
+    href: "https://sites.google.com/gondwanabrasil.com.br/feriados/in%C3%ADcio",
+    external: true,
+  },
 ];
 
 export function DepartureBoard() {
