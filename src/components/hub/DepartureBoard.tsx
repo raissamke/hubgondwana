@@ -7,6 +7,10 @@ import {
   ShoppingCart,
   RefreshCw,
   DoorOpen,
+  BookOpen,
+  BarChart3,
+  ClipboardCheck,
+  CalendarDays,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
