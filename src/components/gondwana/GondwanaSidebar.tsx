@@ -91,7 +91,7 @@ export function GondwanaSidebar({
                     key={step.id}
                     className="lesson-row"
                     data-state={stepDone ? "completed" : "available"}
-                    onClick={() => navigate("/onboarding")}
+                    onClick={() => navigate("/onboarding", { state: { stepNumber: step.number } })}
                     type="button"
                   >
                     <span

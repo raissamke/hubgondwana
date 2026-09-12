@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type MouseEvent } from "react";
+import { useLocation } from "react-router-dom";
 import { doc, updateDoc, arrayUnion } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
-import { OnboardingProgressBar } from "@/components/onboarding/OnboardingProgressBar";
+import { OnboardingSidebar } from "@/components/onboarding/OnboardingSidebar";
 import { ONBOARDING_STEPS, TOTAL_ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
 
 import { StepWelcome } from "@/components/onboarding/steps/StepWelcome";
@@ -16,15 +17,29 @@ import { toast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
   const { user, onboardingProgress } = useAuth();
+  const location = useLocation();
   const completedSteps = useMemo(() => new Set(onboardingProgress), [onboardingProgress]);
 
   // Start at the first incomplete step, or step 1 if all done (free access)
   const firstIncompleteIndex = ONBOARDING_STEPS.findIndex(
     (s) => !completedSteps.has(s.id)
   );
-  const [currentStepNumber, setCurrentStepNumber] = useState(
-    firstIncompleteIndex === -1 ? 1 : firstIncompleteIndex + 1
-  );
+  const defaultStepNumber = firstIncompleteIndex === -1 ? 1 : firstIncompleteIndex + 1;
+
+  // Permite chegar direto num passo específico (ex.: clicado na barra lateral
+  // da Trilha), desde que já esteja concluído ou seja o próximo disponível —
+  // mesma regra usada para habilitar a navegação na barra de progresso.
+  const requestedStepNumber = (location.state as { stepNumber?: number } | null)?.stepNumber;
+  const isStepReachable = (stepNumber: number) => {
+    const step = ONBOARDING_STEPS[stepNumber - 1];
+    return !!step && (completedSteps.has(step.id) || stepNumber === defaultStepNumber);
+  };
+  const initialStepNumber =
+    requestedStepNumber && isStepReachable(requestedStepNumber)
+      ? requestedStepNumber
+      : defaultStepNumber;
+
+  const [currentStepNumber, setCurrentStepNumber] = useState(initialStepNumber);
 
   const currentStep = ONBOARDING_STEPS[currentStepNumber - 1];
 
@@ -57,9 +72,20 @@ export default function Onboarding() {
     setCurrentStepNumber(stepNumber);
   }, []);
 
+  const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
+    const { currentTarget, clientX, clientY } = event;
+    const bounds = currentTarget.getBoundingClientRect();
+    const pointerX = ((clientX - bounds.left) / bounds.width) * 100;
+    const pointerY = ((clientY - bounds.top) / bounds.height) * 100;
+
+    currentTarget.style.setProperty("--pointer-x", `${pointerX}%`);
+    currentTarget.style.setProperty("--pointer-y", `${pointerY}%`);
+  };
+
   if (!currentStep) return null;
 
   const isCompleted = completedSteps.has(currentStep.id);
+  const progressPercentage = Math.round((completedSteps.size / TOTAL_ONBOARDING_STEPS) * 100);
 
   const renderStep = () => {
     switch (currentStep.type) {
@@ -112,14 +138,22 @@ export default function Onboarding() {
   return (
     <div className="min-h-screen bg-background">
       <HubNavbar />
-      <OnboardingProgressBar
-        currentStep={currentStepNumber}
-        completedSteps={completedSteps}
-        onStepSelect={handleStepSelect}
-      />
-      <main className="container max-w-5xl py-10">
-        {renderStep()}
-      </main>
+      <div className="gondwana-app py-6 sm:py-8">
+        <main className="container">
+          <section className="gondwana-shell p-4 sm:p-6" onMouseMove={handlePointerMove}>
+            <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+              <OnboardingSidebar
+                currentStepNumber={currentStepNumber}
+                completedSteps={completedSteps}
+                progressPercentage={progressPercentage}
+                onStepSelect={handleStepSelect}
+              />
+
+              <div className="space-y-6">{renderStep()}</div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 }

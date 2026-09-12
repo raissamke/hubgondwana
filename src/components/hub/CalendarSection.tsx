@@ -52,6 +52,8 @@ export function CalendarSection() {
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedDay, setSelectedDay] = useState<number | null>(today.getDate());
+  const [tokenExpired, setTokenExpired] = useState(false);
+  const [fetchFailed, setFetchFailed] = useState(false);
 
   const fetchEvents = useCallback(async () => {
     if (!accessToken) return;
@@ -63,7 +65,15 @@ export function CalendarSection() {
         `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${timeMin}&timeMax=${timeMax}`,
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
-      if (!res.ok) return;
+      if (!res.ok) {
+        // 401/403 normalmente significa token expirado (dura ~1h e não é renovado
+        // automaticamente): sinalizamos isso em vez de falhar em silêncio.
+        setTokenExpired(res.status === 401 || res.status === 403);
+        setFetchFailed(true);
+        return;
+      }
+      setTokenExpired(false);
+      setFetchFailed(false);
       const data = await res.json();
       const items: CalendarEvent[] = (data.items || []).map((item: any) => ({
         id: item.id,
@@ -74,7 +84,7 @@ export function CalendarSection() {
       }));
       setEvents(items);
     } catch {
-      // silently fail
+      setFetchFailed(true);
     }
   }, [accessToken, currentMonth, currentYear]);
 
@@ -256,10 +266,20 @@ export function CalendarSection() {
           </div>
         </div>
 
-        {/* No token notice */}
+        {/* No token / expired token notice */}
         {!accessToken && (
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Faça login novamente para ver seus eventos do Google Calendar.
+          </p>
+        )}
+        {accessToken && tokenExpired && (
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Sua sessão do Google Calendar expirou. Saia e faça login novamente para atualizar os eventos.
+          </p>
+        )}
+        {accessToken && fetchFailed && !tokenExpired && (
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Não foi possível carregar os eventos agora. Tente novamente em instantes.
           </p>
         )}
 
