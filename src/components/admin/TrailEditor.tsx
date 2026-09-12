@@ -19,6 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import {
   createEmptyLesson,
@@ -44,6 +54,8 @@ export function TrailEditor() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
   const [hasFirestoreData, setHasFirestoreData] = useState(false);
+  const [moduleToDelete, setModuleToDelete] = useState<StoredModule | null>(null);
+  const [seedConfirmOpen, setSeedConfirmOpen] = useState(false);
 
   useEffect(() => {
     const unsub = subscribeContentModules((list) => {
@@ -92,7 +104,6 @@ export function TrailEditor() {
   };
 
   const handleDeleteModule = async (module: StoredModule) => {
-    if (!confirm(`Excluir o módulo "${module.title}"? Esta ação é permanente.`)) return;
     try {
       await deleteContentModule(module.id);
       toast({ title: "Módulo excluído" });
@@ -101,6 +112,8 @@ export function TrailEditor() {
         title: "Erro ao excluir",
         description: err instanceof Error ? err.message : "Tente novamente.",
       });
+    } finally {
+      setModuleToDelete(null);
     }
   };
 
@@ -165,7 +178,6 @@ export function TrailEditor() {
   };
 
   const handleSeedDefaults = async () => {
-    if (!confirm("Restaurar os módulos padrão? Isso sobrescreve qualquer módulo com o mesmo ID.")) return;
     setIsSeeding(true);
     try {
       await seedDefaultsToFirestore();
@@ -177,6 +189,7 @@ export function TrailEditor() {
       });
     } finally {
       setIsSeeding(false);
+      setSeedConfirmOpen(false);
     }
   };
 
@@ -200,7 +213,7 @@ export function TrailEditor() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={handleSeedDefaults} variant="outline" size="sm" disabled={isSeeding}>
+          <Button onClick={() => setSeedConfirmOpen(true)} variant="outline" size="sm" disabled={isSeeding}>
             <RotateCcw className="h-4 w-4" />
             Restaurar padrão
           </Button>
@@ -296,7 +309,7 @@ export function TrailEditor() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleDeleteModule(module)}
+                  onClick={() => setModuleToDelete(module)}
                   className="text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -307,6 +320,40 @@ export function TrailEditor() {
           </div>
         </div>
       ))}
+
+      <AlertDialog open={!!moduleToDelete} onOpenChange={(open) => !open && setModuleToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir módulo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {moduleToDelete && `O módulo "${moduleToDelete.title}" e todas as suas aulas serão excluídos. Esta ação é permanente.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => moduleToDelete && void handleDeleteModule(moduleToDelete)}>
+              Excluir módulo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={seedConfirmOpen} onOpenChange={setSeedConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Restaurar módulos padrão?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Isso sobrescreve qualquer módulo salvo que tenha o mesmo ID dos módulos padrão.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction disabled={isSeeding} onClick={() => void handleSeedDefaults()}>
+              Restaurar padrão
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

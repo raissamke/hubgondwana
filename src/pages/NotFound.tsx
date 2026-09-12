@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 
 const NotFound = () => {
@@ -16,12 +16,12 @@ const NotFound = () => {
         <p className="mt-3 text-muted-foreground">
           Ops! Essa rota não existe no terminal.
         </p>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="mt-6 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           Voltar ao Hub
-        </a>
+        </Link>
       </div>
     </div>
   );

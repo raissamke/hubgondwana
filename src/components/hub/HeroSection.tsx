@@ -21,7 +21,7 @@ export function HeroSection({ userName }: HeroSectionProps) {
           Terminal Interno · Gondwana Brasil
         </p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-primary-foreground sm:text-5xl lg:text-6xl">
-          Bem-vinda, {firstName} ✈️
+          Boas-vindas, {firstName} ✈️
         </h1>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-primary-foreground/80 sm:text-lg">
           O Brasil que a gente chama de casa.
