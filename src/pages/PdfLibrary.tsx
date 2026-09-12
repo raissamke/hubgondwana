@@ -9,6 +9,7 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 import {
@@ -133,8 +134,21 @@ export default function PdfLibrary() {
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
 
   useEffect(() => {
+    // Quem não é admin/gestor nunca deveria ver, nem no navegador, os itens
+    // marcados como restritos — antes disso era filtrado só na renderização,
+    // depois de baixar a coleção inteira. A restrição por pasta-mãe ainda
+    // depende das regras de segurança do Firestore (o cliente não consegue
+    // garantir sozinho a herança de restrição de uma subpasta).
+    const filesQuery = canSeeRestricted
+      ? query(collection(firebaseDb, "pdfLibrary"), orderBy("createdAt", "desc"))
+      : query(
+          collection(firebaseDb, "pdfLibrary"),
+          where("restrito", "==", false),
+          orderBy("createdAt", "desc"),
+        );
+
     const unsubFiles = onSnapshot(
-      query(collection(firebaseDb, "pdfLibrary"), orderBy("createdAt", "desc")),
+      filesQuery,
       (snap) => {
         setItems(
           snap.docs.map((d) => {
@@ -158,8 +172,12 @@ export default function PdfLibrary() {
       },
     );
 
+    const foldersQuery = canSeeRestricted
+      ? collection(firebaseDb, "pdfFolders")
+      : query(collection(firebaseDb, "pdfFolders"), where("restrito", "==", false));
+
     const unsubFolders = onSnapshot(
-      collection(firebaseDb, "pdfFolders"),
+      foldersQuery,
       (snap) => {
         setFolders(
           snap.docs
@@ -182,7 +200,7 @@ export default function PdfLibrary() {
       unsubFiles();
       unsubFolders();
     };
-  }, []);
+  }, [canSeeRestricted]);
 
   const folderById = useMemo(
     () => new Map(folders.map((f) => [f.id, f])),

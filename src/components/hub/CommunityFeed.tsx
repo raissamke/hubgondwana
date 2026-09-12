@@ -57,8 +57,6 @@ type Comment = {
   createdAt: Timestamp | null;
 };
 
-import { isAdminEmail } from "@/lib/admins";
-
 function timeAgo(ts: Timestamp | null): string {
   if (!ts) return "agora";
   const diff = Date.now() - ts.toMillis();
@@ -224,15 +222,13 @@ function PostComments({ postId }: { postId: string }) {
 /* ── Feed ─────────────────────────────────────── */
 
 export function CommunityFeed() {
-  const { profile, user } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [newText, setNewText] = useState("");
   const [newImageUrl, setNewImageUrl] = useState("");
   const [showImageInput, setShowImageInput] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedPost, setExpandedPost] = useState<string | null>(null);
-
-  const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
     const q = query(
