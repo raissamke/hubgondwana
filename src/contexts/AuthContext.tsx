@@ -23,6 +23,26 @@ import {
 
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 import { isAdminEmail } from "@/lib/admins";
+import { TOTAL_ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
+
+const GCAL_TOKEN_STORAGE_KEY = "gondwana-hub:gcal-access-token";
+
+const readStoredAccessToken = (): string | null => {
+  try {
+    return sessionStorage.getItem(GCAL_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const storeAccessToken = (token: string | null) => {
+  try {
+    if (token) sessionStorage.setItem(GCAL_TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(GCAL_TOKEN_STORAGE_KEY);
+  } catch {
+    // sessionStorage indisponível (modo privado, etc.) — segue sem persistir
+  }
+};
 
 export type UserRole = "admin" | "gestor" | "user";
 
@@ -73,7 +93,7 @@ const normalizeRole = (value: unknown): UserRole => {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(readStoredAccessToken);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
   const [role, setRole] = useState<UserRole>("user");
@@ -159,11 +179,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const credential = (await import("firebase/auth")).GoogleAuthProvider.credentialFromResult(result);
     if (credential?.accessToken) {
       setAccessToken(credential.accessToken);
+      // Persistido para sobreviver a um refresh de página. Continua sendo um
+      // token de curta duração (~1h) sem fluxo de renovação automática: quando
+      // expirar, a pessoa precisa fazer login novamente para renovar.
+      storeAccessToken(credential.accessToken);
     }
   }, []);
 
   const signOutUser = useCallback(async () => {
     await signOut(firebaseAuth);
+    storeAccessToken(null);
   }, []);
 
   const completeLesson = useCallback(async (lessonId: string) => {
@@ -175,7 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const isLoading = !isAuthResolved || isProfileLoading;
-  const isOnboardingComplete = onboardingProgress.length >= 8;
+  const isOnboardingComplete = onboardingProgress.length >= TOTAL_ONBOARDING_STEPS;
   const isAdmin = role === "admin" || isAdminEmail(user?.email);
   const isGestor = role === "gestor" || isAdmin;
 

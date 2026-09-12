@@ -22,6 +22,13 @@ function buildPageUrl(embedUrl: string, pageIndex: number): string {
   return embedUrl;
 }
 
+/**
+ * Tempo mínimo de leitura exigido para documentos que não paginam de verdade
+ * (arquivos do Drive: PDF/imagem, sem navegação por slide). Sem isso, o
+ * documento era marcado como "lido" no instante em que o iframe abria.
+ */
+const MIN_VIEW_MS_FOR_STATIC_DOCS = (pages: number) => Math.max(15_000, pages * 1_500);
+
 export function EditorialViewer({
   embedUrl,
   totalPages,
@@ -34,10 +41,26 @@ export function EditorialViewer({
   const [currentPage, setCurrentPage] = useState(0);
   const [visitedPages, setVisitedPages] = useState<Set<number>>(new Set([0]));
   const [isLoading, setIsLoading] = useState(true);
+  const [staticDocReadingTimeMet, setStaticDocReadingTimeMet] = useState(false);
   const touchStartX = useRef(0);
   const calledRef = useRef(false);
 
-  const allViewed = visitedPages.size >= effectivePages;
+  // Documentos do Drive (PDF, imagem) não permitem navegar por página via URL,
+  // então exigimos um tempo mínimo de exibição antes de liberar a conclusão —
+  // em vez de considerar "lido" assim que o iframe carrega.
+  useEffect(() => {
+    if (isSlides) return;
+    setStaticDocReadingTimeMet(false);
+    const timer = setTimeout(
+      () => setStaticDocReadingTimeMet(true),
+      MIN_VIEW_MS_FOR_STATIC_DOCS(totalPages),
+    );
+    return () => clearTimeout(timer);
+  }, [isSlides, embedUrl, totalPages]);
+
+  const allViewed = isSlides
+    ? visitedPages.size >= effectivePages
+    : staticDocReadingTimeMet;
 
   useEffect(() => {
     if (allViewed && onAllPagesViewed && !calledRef.current) {
