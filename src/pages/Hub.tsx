@@ -18,8 +18,8 @@ export default function Hub() {
       <HubNavbar />
       <main className="container max-w-6xl py-8 pb-20">
         <div className="space-y-10">
-          <HeroSection userName={userName} />
-          <div className="static md:fixed md:top-24 md:right-6 md:z-40 md:w-80">
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
+            <HeroSection userName={userName} />
             <BirthdayBlock />
           </div>
           <DepartureBoard />
