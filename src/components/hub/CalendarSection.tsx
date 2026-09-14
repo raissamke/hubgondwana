@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, ChevronLeft, ChevronRight, MapPin, Clock as ClockIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,8 +44,12 @@ function formatDayLabel(day: number, month: number, year: number): string {
 }
 
 export function CalendarSection() {
-  const { profile } = useAuth();
+    const { profile, refreshAccessToken } = useAuth();
+
   const accessToken = profile?.accessToken;
+
+  // Evita tentar renovar em loop: só tenta uma vez por token que falhou.
+  const attemptedRefreshForToken = useRef<string | null>(null);
 
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
@@ -66,10 +70,17 @@ export function CalendarSection() {
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (!res.ok) {
-        // 401/403 normalmente significa token expirado (dura ~1h e não é renovado
-        // automaticamente): sinalizamos isso em vez de falhar em silêncio.
-        setTokenExpired(res.status === 401 || res.status === 403);
+        // 401/403 normalmente significa token expirado (dura ~1h). Antes de
+        // exibir o aviso de "faça login novamente", tentamos uma renovação
+        // silenciosa; se ela conseguir um token novo, o efeito abaixo refaz
+        // essa busca automaticamente.
+        const isAuthError = res.status === 401 || res.status === 403;
+        setTokenExpired(isAuthError);
         setFetchFailed(true);
+        if (isAuthError && attemptedRefreshForToken.current !== accessToken) {
+          attemptedRefreshForToken.current = accessToken;
+          void refreshAccessToken();
+        }
         return;
       }
       setTokenExpired(false);
@@ -86,7 +97,7 @@ export function CalendarSection() {
     } catch {
       setFetchFailed(true);
     }
-  }, [accessToken, currentMonth, currentYear]);
+  }, [accessToken, currentMonth, currentYear, refreshAccessToken]);
 
   useEffect(() => {
     void fetchEvents();
