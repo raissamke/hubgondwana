@@ -24,8 +24,8 @@ Deno.serve(async (req) => {
     }
 
     const { toEmail, toName, documentTitle, version, acceptedAt } = parsed.data;
-    const apiKey = Deno.env.get("SENDGRID_API_KEY");
-    const from = Deno.env.get("SENDGRID_FROM_EMAIL");
+    const apiKey = Deno.env.get("BREVO_API_KEY");
+    const from = Deno.env.get("BREVO_FROM_EMAIL");
 
     if (!apiKey || !from) {
       return new Response(JSON.stringify({ error: "E-mail não configurado" }), {
@@ -47,23 +47,23 @@ Deno.serve(async (req) => {
         <p style="font-size:12px;color:#6b7280">Este e-mail é um comprovante automático do Gondwana Hub.</p>
       </div>`;
 
-    const response = await fetch("https://api.sendgrid.com/v3/mail/send", {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        "api-key": apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        personalizations: [{ to: [{ email: toEmail, name: toName }] }],
-        from: { email: from, name: "Gondwana Hub" },
+        sender: { email: from, name: "Gondwana Hub" },
+        to: [{ email: toEmail, name: toName }],
         subject: `Comprovante de leitura — ${documentTitle} (v${version})`,
-        content: [{ type: "text/html", value: html }],
+        htmlContent: html,
       }),
     });
 
     if (!response.ok) {
       const detail = await response.text();
-      console.error("[send-acceptance-receipt] sendgrid error", response.status, detail);
+      console.error("[send-acceptance-receipt] brevo error", response.status, detail);
       return new Response(JSON.stringify({ error: "Falha ao enviar e-mail" }), {
         status: 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
