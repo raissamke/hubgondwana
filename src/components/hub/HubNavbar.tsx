@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { BugReportDialog } from "@/components/hub/BugReportDialog";
 import gondwanaIcon from "@/assets/gondwana-icon.png";
 
 export function HubNavbar() {
@@ -107,6 +109,9 @@ export function HubNavbar() {
               <span className="hidden sm:inline">Meu Perfil</span>
             </Link>
           </Button>
+
+          <BugReportDialog />
+          <ThemeToggle />
 
           <span className="hidden text-sm text-muted-foreground md:inline">
             {firstName}
