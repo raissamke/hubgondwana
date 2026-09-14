@@ -17,18 +17,22 @@ export default function Hub() {
       <HubTutorialDialog />
       <HubNavbar />
       <main className="container max-w-6xl py-8 pb-20">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="space-y-10 md:order-1">
-            <HeroSection userName={userName} />
-            <DepartureBoard />
-            <CommunityFeed />
-            <NewsRadar />
-            <CalendarSection />
+        <div className="space-y-10">
+          <HeroSection userName={userName} />
+
+          {/* No celular, o card fica no fluxo normal, logo abaixo da foto.
+              A partir de md, ele vira fixo de verdade (position: fixed): não
+              é um "sticky" que acompanha o scroll e some lá embaixo, é uma
+              posição travada no canto da tela, sempre visível, do início ao
+              fim da página, do lado de onde a foto de boas-vindas aparece. */}
+          <div className="static md:fixed md:top-24 md:right-6 md:z-40 md:w-80">
+            <BirthdayBlock />
           </div>
 
-          <aside className="md:sticky md:top-24 md:order-2 md:self-start">
-            <BirthdayBlock />
-          </aside>
+          <DepartureBoard />
+          <CommunityFeed />
+          <NewsRadar />
+          <CalendarSection />
         </div>
       </main>
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
