@@ -150,23 +150,22 @@ export function BugReportDialog() {
       <DialogTrigger asChild>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" className="gap-2">
+            <Button variant="ghost" size="sm" aria-label="Reportar bug">
               <Bug className="h-4 w-4" />
-              <span className="hidden sm:inline">Encontrou um bug? Avise aqui</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            Reportar um bug
+            Encontrou um bug? Avise aqui
           </TooltipContent>
         </Tooltip>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Reportar um bug</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-4 py-2">
           <p className="text-sm text-muted-foreground">
             Descreva o que aconteceu. Se puder, anexe um print da tela, isso ajuda muito a
             entender e corrigir mais rápido.
