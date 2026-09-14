@@ -24,6 +24,7 @@ import {
 import { firebaseAuth, firebaseDb, googleProvider } from "@/lib/firebase";
 import { isAdminEmail } from "@/lib/admins";
 import { TOTAL_ONBOARDING_STEPS } from "@/components/onboarding/onboarding-data";
+import { requestFreshAccessToken } from "@/lib/googleCalendarAuth";
 
 const GCAL_TOKEN_STORAGE_KEY = "gondwana-hub:gcal-access-token";
 
@@ -68,6 +69,7 @@ type AuthContextValue = {
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   completeLesson: (lessonId: string) => Promise<void>;
+  refreshAccessToken: () => Promise<boolean>;
 };
 
 type UserDocument = {
@@ -191,6 +193,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     storeAccessToken(null);
   }, []);
 
+  // Renovação silenciosa do token do Google Calendar (sem popup), usando o
+  // Google Identity Services. Retorna true se conseguiu um token novo.
+  const refreshAccessToken = useCallback(async () => {
+    const freshToken = await requestFreshAccessToken();
+    if (freshToken) {
+      setAccessToken(freshToken);
+      storeAccessToken(freshToken);
+      return true;
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    // Token de acesso do Google Calendar dura ~1h. Em vez de esperar expirar
+    // e obrigar a pessoa a fazer login de novo, tentamos renovar de forma
+    // silenciosa a cada 45 minutos. Se a renovação silenciosa falhar (caso
+    // raro), nada quebra: o app segue com o token atual até expirar mesmo, e
+    // as telas que usam o calendário já sabem mostrar o aviso de login.
+    const intervalId = window.setInterval(() => {
+      void refreshAccessToken();
+    }, 45 * 60 * 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [user, refreshAccessToken]);
+
   const completeLesson = useCallback(async (lessonId: string) => {
     if (!user) return;
 
@@ -226,7 +255,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithGoogle,
     signOutUser,
     completeLesson,
-  }), [accessToken, completeLesson, completedLessons, isAdmin, isGestor, isLoading, isOnboardingComplete, onboardingProgress, role, signInWithGoogle, signOutUser, subordinateIds, user]);
+    refreshAccessToken,
+  }), [accessToken, completeLesson, completedLessons, isAdmin, isGestor, isLoading, isOnboardingComplete, onboardingProgress, refreshAccessToken, role, signInWithGoogle, signOutUser, subordinateIds, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
