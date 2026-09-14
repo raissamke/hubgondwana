@@ -29,6 +29,9 @@
 
   <body>
     <div id="root"></div>
+    <!-- Google Identity Services: usado para renovar o token do Google Calendar
+         de forma silenciosa, sem exigir novo login a cada ~1h. -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
