@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { CanalEscutaDialog } from "@/components/auth/CanalEscutaDialog";
 import gondwanaIcon from "@/assets/gondwana-icon.png";
 
 const Login = () => {
@@ -25,7 +26,9 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4">
+      <CanalEscutaDialog />
+
       <section className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-soft sm:p-10">
         <img
           src={gondwanaIcon}
