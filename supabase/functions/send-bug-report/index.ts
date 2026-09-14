@@ -1,5 +1,5 @@
-import { corsHeaders } from "@supabase/supabase-js";
-import { z } from "zod";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
 
 // Reporte de bug: qualquer pessoa logada no Hub pode descrever um problema e,
 // opcionalmente, anexar um print de tela. Não fica salvo em nenhum banco do
