@@ -33,10 +33,10 @@ Deno.serve(async (req) => {
     }
 
     const mensagemSegura = mensagem
-      .replace(/&/g, "&")
-      .replace(//g, ">")
-      .replace(/\n/g, "
-");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br />");
 
     const recebidoEm = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
