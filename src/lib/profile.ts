@@ -27,6 +27,7 @@ export const DEPARTMENTS = [
   "Financeiro",
   "Marketing",
   "Produtos",
+  "Operações",
   "Comercial",
   "Gestão",
 ] as const;
