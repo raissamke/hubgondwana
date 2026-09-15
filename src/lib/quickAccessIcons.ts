@@ -1,0 +1,91 @@
+import type { LucideIcon } from "lucide-react";
+
+import {
+  Clock,
+  Globe,
+  Briefcase,
+  FileText,
+  GraduationCap,
+  ShoppingCart,
+  RefreshCw,
+  DoorOpen,
+  BookOpen,
+  BarChart3,
+  ClipboardCheck,
+  CalendarDays,
+  Users,
+  Settings,
+  MapPin,
+  Phone,
+  Mail,
+  CreditCard,
+  Package,
+  Truck,
+  Plane,
+  Ship,
+  Building2,
+  Compass,
+  Star,
+  Bell,
+  Link2,
+  Wallet,
+  Headset,
+  Map,
+  Landmark,
+  Calculator,
+  Wrench,
+  Camera,
+  Megaphone,
+  Handshake,
+  LineChart,
+} from "lucide-react";
+
+// Registro central de ícones usados nos cards de Acesso Rápido: a chave (string)
+// é o que fica salvo no Firestore, e o componente é o que renderiza o card e o
+// seletor de ícones (IconPicker). Adicionar um ícone novo à lista é só importar
+// aqui e incluir no objeto abaixo — não precisa mexer em mais nada.
+export const QUICK_ACCESS_ICONS: Record<string, LucideIcon> = {
+  clock: Clock,
+  globe: Globe,
+  briefcase: Briefcase,
+  "file-text": FileText,
+  "graduation-cap": GraduationCap,
+  "shopping-cart": ShoppingCart,
+  "refresh-cw": RefreshCw,
+  "door-open": DoorOpen,
+  "book-open": BookOpen,
+  "bar-chart-3": BarChart3,
+  "clipboard-check": ClipboardCheck,
+  "calendar-days": CalendarDays,
+  users: Users,
+  settings: Settings,
+  "map-pin": MapPin,
+  phone: Phone,
+  mail: Mail,
+  "credit-card": CreditCard,
+  package: Package,
+  truck: Truck,
+  plane: Plane,
+  ship: Ship,
+  building: Building2,
+  compass: Compass,
+  star: Star,
+  bell: Bell,
+  "link-2": Link2,
+  wallet: Wallet,
+  headset: Headset,
+  map: Map,
+  landmark: Landmark,
+  calculator: Calculator,
+  wrench: Wrench,
+  camera: Camera,
+  megaphone: Megaphone,
+  handshake: Handshake,
+  "line-chart": LineChart,
+};
+
+export const QUICK_ACCESS_ICON_KEYS = Object.keys(QUICK_ACCESS_ICONS);
+
+export function getQuickAccessIcon(key: string): LucideIcon {
+  return QUICK_ACCESS_ICONS[key] ?? Link2;
+}
