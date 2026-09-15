@@ -126,7 +126,7 @@ export function BirthdayBlock() {
           </ul>
         ) : upcoming.length > 0 ? (
           <>
-            <p className="boarding-label mb-3">Próximos 7 dias</p>
+            <p className="boarding-label mb-3">Próximos 15 dias</p>
             <ul className="space-y-3">
               {upcoming.map((person) => (
                 <li key={`${person.id}-${person.daysUntil}`} className="flex items-center gap-3">
