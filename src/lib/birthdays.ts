@@ -76,7 +76,7 @@ export type BirthdayBuckets = {
 };
 
 /**
- * Separa aniversariantes de hoje e dos próximos 7 dias, percorrendo o
+ * Separa aniversariantes de hoje e dos próximos 15 dias, percorrendo o
  * calendário dia a dia (funciona na virada de dezembro para janeiro).
  */
 export function bucketBirthdays(
@@ -86,7 +86,7 @@ export function bucketBirthdays(
   const todayList: BirthdayPerson[] = [];
   const upcoming: BirthdayBuckets["upcoming"] = [];
 
-  for (let offset = 0; offset <= 7; offset += 1) {
+  for (let offset = 0; offset <= 15; offset += 1) {
     const date = addDays(today, offset);
     people.forEach((person) => {
       if (!matchesDate(person.day, person.month, date)) return;
