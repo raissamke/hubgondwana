@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc, updateDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { firebaseDb } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { HubNavbar } from "@/components/hub/HubNavbar";
@@ -19,25 +19,25 @@ import {
   type UserProfile,
 } from "@/lib/profile";
 
-
 export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
-    const { user, isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
+
   const targetId = userId || user?.uid;
   const isOwnProfile = targetId === user?.uid;
-
   // Admin pode editar o perfil de qualquer pessoa, não só o próprio — as
   // regras do Firestore já liberam essa escrita para admin, então aqui é só
   // desbloquear o botão e o formulário na tela.
   const canEdit = isOwnProfile || isAdmin;
 
-  const [profile, setProfile] = useState<UserProfile>(emptyProfile);
+  const [profile, setProfile] = useState(emptyProfile);
   const [displayName, setDisplayName] = useState("");
+  const [draftName, setDraftName] = useState("");
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<UserProfile>(emptyProfile);
+  const [draft, setDraft] = useState(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -51,6 +51,7 @@ export default function Profile() {
         if (snap.exists()) {
           const data = snap.data();
           setDisplayName(data.name || "");
+          setDraftName(data.name || "");
           setEmail(data.email || "");
           setAvatarUrl(data.photoURL || data.avatarUrl || "");
           const stored = (data.profile ?? {}) as Partial<Record<string, unknown>>;
@@ -90,8 +91,14 @@ export default function Profile() {
     setSaving(true);
     try {
       const ref = doc(firebaseDb, "users", targetId);
-      await updateDoc(ref, { profile: draft });
+      // Nome nunca fica em branco: se a pessoa apagar tudo e salvar, mantém
+      // o nome anterior em vez de gravar uma string vazia.
+      const trimmedName = draftName.trim();
+      const nameToSave = trimmedName || displayName;
+      await updateDoc(ref, { profile: draft, name: nameToSave });
       setProfile(draft);
+      setDisplayName(nameToSave);
+      setDraftName(nameToSave);
       setEditing(false);
     } catch {
       // ignore
@@ -166,7 +173,16 @@ export default function Profile() {
             </div>
           )}
           <div className="flex-1">
-            <h1 className="font-display text-2xl text-foreground">{name}</h1>
+            {canEdit && editing ? (
+              <Input
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                placeholder="Seu nome"
+                className="h-9 max-w-xs font-display text-lg"
+              />
+            ) : (
+              <h1 className="font-display text-2xl text-foreground">{name}</h1>
+            )}
             {nick && <p className="text-sm text-muted-foreground">"{nick}"</p>}
             {email && <p className="text-xs text-muted-foreground">{email}</p>}
             {(editing ? draft.department : profile.department) && (
@@ -187,7 +203,7 @@ export default function Profile() {
           )}
           {canEdit && editing && (
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
+              <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setDraftName(displayName); setEditing(false); }}>
                 <X className="h-4 w-4" />
               </Button>
               <Button size="sm" className="gap-1.5" onClick={() => void handleSave()} disabled={saving}>
@@ -258,7 +274,6 @@ export default function Profile() {
               )}
             </div>
           )}
-
 
           {PROFILE_FIELDS.map((field) => {
             const value = editing ? draft[field.key] : profile[field.key];
