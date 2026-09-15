@@ -147,18 +147,18 @@ export function BugReportDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Tooltip>
-          <TooltipTrigger asChild>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>
             <Button variant="ghost" size="sm" aria-label="Reportar bug">
               <Bug className="h-4 w-4" />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            Encontrou um bug? Avise aqui
-          </TooltipContent>
-        </Tooltip>
-      </DialogTrigger>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          Encontrou um bug? Avise aqui
+        </TooltipContent>
+      </Tooltip>
 
       <DialogContent className="max-w-md">
         <DialogHeader>
