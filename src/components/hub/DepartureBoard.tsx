@@ -63,6 +63,7 @@ const EMPTY_PREFS: QuickAccessPrefs = { order: [], hidden: [], personalCards: []
 const CATEGORY_LABEL: Record<string, string> = {
   produtos: "Produtos",
   vendas: "Vendas",
+  todos: "Todos (aparece nas duas)",
 };
 
 type CardDraft = {
@@ -138,7 +139,7 @@ export function DepartureBoard() {
     () =>
       category === "todos"
         ? fullOrderedCards
-        : fullOrderedCards.filter((c) => c.category === category),
+        : fullOrderedCards.filter((c) => c.category === category || c.category === "todos"),
     [fullOrderedCards, category],
   );
 
@@ -553,10 +554,11 @@ export function DepartureBoard() {
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="produtos">{CATEGORY_LABEL.produtos}</SelectItem>
-                  <SelectItem value="vendas">{CATEGORY_LABEL.vendas}</SelectItem>
-                </SelectContent>
+                                  <SelectContent>
+                    <SelectItem value="produtos">{CATEGORY_LABEL.produtos}</SelectItem>
+                    <SelectItem value="vendas">{CATEGORY_LABEL.vendas}</SelectItem>
+                    <SelectItem value="todos">{CATEGORY_LABEL.todos}</SelectItem>
+                  </SelectContent>
               </Select>
             </div>
 
