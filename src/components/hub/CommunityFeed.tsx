@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   addDoc,
   arrayRemove,
@@ -14,7 +14,7 @@ import {
   getDocs,
   deleteDoc,
 } from "firebase/firestore";
-import { ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
+import { ImagePlus, Loader2, MessageCircle, Send, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +27,26 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { firebaseDb } from "@/lib/firebase";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { EmojiPicker } from "@/components/hub/EmojiPicker";
+import { GifPicker, type GifResult } from "@/components/hub/GifPicker";
+
+const POST_MEDIA_BUCKET = "boletim-bordo";
+const MAX_POST_IMAGES = 6;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8MB por imagem
+
+async function uploadPostImage(file: File, ownerId: string): Promise<string> {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${ownerId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from(POST_MEDIA_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+
+  const { data } = supabase.storage.from(POST_MEDIA_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
 
 const REACTIONS = [
   { emoji: "❤️", label: "Inspirador" },
@@ -44,7 +64,10 @@ type Post = {
   authorName: string;
   authorAvatar: string | null;
   text: string;
+  /** @deprecated posts antigos só têm este campo (uma imagem via URL colada) */
   imageUrl?: string;
+  /** posts novos usam este array (uma ou mais imagens/gifs enviados) */
+  imageUrls?: string[];
   createdAt: Timestamp | null;
   reactions?: Reactions;
 };
@@ -139,6 +162,24 @@ function PostComments({ postId }: { postId: string }) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const commentInputRef = useRef<HTMLInputElement>(null);
+
+  const handleEmojiSelect = (emoji: string) => {
+    const el = commentInputRef.current;
+    if (!el) {
+      setNewComment((prev) => prev + emoji);
+      return;
+    }
+    const start = el.selectionStart ?? newComment.length;
+    const end = el.selectionEnd ?? newComment.length;
+    const updated = newComment.slice(0, start) + emoji + newComment.slice(end);
+    setNewComment(updated);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + emoji.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
 
   useEffect(() => {
     const q = query(
@@ -194,7 +235,9 @@ function PostComments({ postId }: { postId: string }) {
       )}
 
       <div className="flex items-center gap-2">
+        <EmojiPicker onSelect={handleEmojiSelect} />
         <Input
+          ref={commentInputRef}
           placeholder="Escreva um comentário..."
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
@@ -221,14 +264,83 @@ function PostComments({ postId }: { postId: string }) {
 
 /* ── Feed ─────────────────────────────────────── */
 
+type PendingImage = { file: File; previewUrl: string };
+
 export function CommunityFeed() {
   const { profile, isAdmin } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [newText, setNewText] = useState("");
-  const [newImageUrl, setNewImageUrl] = useState("");
-  const [showImageInput, setShowImageInput] = useState(false);
+  const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [pendingGifs, setPendingGifs] = useState<GifResult[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedPost, setExpandedPost] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const totalPendingMedia = pendingImages.length + pendingGifs.length;
+
+  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const room = MAX_POST_IMAGES - totalPendingMedia;
+    if (room <= 0) {
+      toast({ title: `Você pode anexar até ${MAX_POST_IMAGES} imagens por publicação.` });
+      return;
+    }
+
+    const accepted: PendingImage[] = [];
+    for (const file of files.slice(0, room)) {
+      if (!file.type.startsWith("image/")) {
+        toast({ title: `"${file.name}" não é uma imagem e foi ignorado.` });
+        continue;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        toast({ title: `"${file.name}" é maior que 8MB e foi ignorado.` });
+        continue;
+      }
+      accepted.push({ file, previewUrl: URL.createObjectURL(file) });
+    }
+    setPendingImages((prev) => [...prev, ...accepted]);
+  };
+
+  const removePendingImage = (index: number) => {
+    setPendingImages((prev) => {
+      const target = prev[index];
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const handleGifSelect = (gif: GifResult) => {
+    if (totalPendingMedia >= MAX_POST_IMAGES) {
+      toast({ title: `Você pode anexar até ${MAX_POST_IMAGES} imagens por publicação.` });
+      return;
+    }
+    setPendingGifs((prev) => (prev.some((g) => g.id === gif.id) ? prev : [...prev, gif]));
+  };
+
+  const removePendingGif = (id: string) => {
+    setPendingGifs((prev) => prev.filter((g) => g.id !== id));
+  };
+
+  const handleEmojiSelect = (emoji: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setNewText((prev) => prev + emoji);
+      return;
+    }
+    const start = el.selectionStart ?? newText.length;
+    const end = el.selectionEnd ?? newText.length;
+    const updated = newText.slice(0, start) + emoji + newText.slice(end);
+    setNewText(updated);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + emoji.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  };
 
   useEffect(() => {
     const q = query(
@@ -241,9 +353,16 @@ export function CommunityFeed() {
   }, []);
 
   const handleSubmitPost = useCallback(async () => {
-    if (!newText.trim() || !profile || isSubmitting) return;
+    const hasContent = newText.trim() || pendingImages.length > 0 || pendingGifs.length > 0;
+    if (!hasContent || !profile || isSubmitting) return;
+
     setIsSubmitting(true);
     try {
+      const uploadedUrls = await Promise.all(
+        pendingImages.map((img) => uploadPostImage(img.file, profile.id)),
+      );
+      const imageUrls = [...uploadedUrls, ...pendingGifs.map((g) => g.gifUrl)];
+
       const postData: Record<string, unknown> = {
         authorId: profile.id,
         authorName: profile.name || "Anônimo",
@@ -252,15 +371,18 @@ export function CommunityFeed() {
         createdAt: serverTimestamp(),
         reactions: {},
       };
-      if (newImageUrl.trim()) {
-        postData.imageUrl = newImageUrl.trim();
+      if (imageUrls.length > 0) {
+        postData.imageUrls = imageUrls;
       }
       await addDoc(collection(firebaseDb, "posts"), postData);
+
+      pendingImages.forEach((img) => URL.revokeObjectURL(img.previewUrl));
       setNewText("");
-      setNewImageUrl("");
-      setShowImageInput(false);
+      setPendingImages([]);
+      setPendingGifs([]);
       toast({ title: "✈️ Atualização publicada no Boletim de Bordo." });
-    } catch {
+    } catch (err) {
+      console.error("[CommunityFeed] erro ao publicar", err);
       toast({
         title: "Erro ao publicar",
         description: "Tente novamente.",
@@ -268,7 +390,7 @@ export function CommunityFeed() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [newText, newImageUrl, profile, isSubmitting]);
+  }, [newText, pendingImages, pendingGifs, profile, isSubmitting]);
 
   const handleDeletePost = useCallback(
     async (postId: string) => {
@@ -302,36 +424,87 @@ export function CommunityFeed() {
       {/* Compose */}
       <div className="rounded-xl border border-border bg-card p-4">
         <Textarea
+          ref={textareaRef}
           placeholder="Compartilhe uma atualização com a equipe..."
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
           rows={3}
           className="resize-none border-0 bg-transparent p-0 text-sm focus-visible:ring-0"
         />
-        {showImageInput && (
-          <Input
-            placeholder="Cole a URL da imagem..."
-            value={newImageUrl}
-            onChange={(e) => setNewImageUrl(e.target.value)}
-            className="mt-3 text-sm"
-          />
+
+        {(pendingImages.length > 0 || pendingGifs.length > 0) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {pendingImages.map((img, index) => (
+              <div key={img.previewUrl} className="relative">
+                <img
+                  src={img.previewUrl}
+                  alt="Pré-visualização"
+                  className="h-20 w-20 rounded-lg border border-border object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removePendingImage(index)}
+                  aria-label="Remover imagem"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card shadow-soft"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+            {pendingGifs.map((gif) => (
+              <div key={gif.id} className="relative">
+                <img
+                  src={gif.previewUrl}
+                  alt={gif.title}
+                  className="h-20 w-20 rounded-lg border border-border object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removePendingGif(gif.id)}
+                  aria-label="Remover GIF"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card shadow-soft"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
         )}
+
         <div className="mt-3 flex items-center justify-between">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setShowImageInput(!showImageInput)}
-            type="button"
-          >
-            <ImagePlus className="h-4 w-4" />
-            Imagem
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <ImagePlus className="h-4 w-4" />
+              Imagem
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesSelected}
+              className="hidden"
+            />
+
+            <GifPicker onSelect={handleGifSelect} />
+            <EmojiPicker onSelect={handleEmojiSelect} />
+          </div>
+
           <Button
             size="sm"
             onClick={() => void handleSubmitPost()}
-            disabled={!newText.trim() || isSubmitting}
+            disabled={
+              isSubmitting ||
+              (!newText.trim() && pendingImages.length === 0 && pendingGifs.length === 0)
+            }
           >
-            <Send className="h-4 w-4" />
+            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Publicar
           </Button>
         </div>
@@ -389,14 +562,30 @@ export function CommunityFeed() {
               {post.text}
             </p>
 
-            {post.imageUrl && (
-              <img
-                src={post.imageUrl}
-                alt="Imagem do post"
-                className="mt-3 max-h-80 w-full rounded-lg object-cover"
-                loading="lazy"
-              />
-            )}
+            {(() => {
+              const mediaUrls = post.imageUrls?.length
+                ? post.imageUrls
+                : post.imageUrl
+                  ? [post.imageUrl]
+                  : [];
+              if (mediaUrls.length === 0) return null;
+
+              return (
+                <div
+                  className={`mt-3 grid gap-2 ${mediaUrls.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                >
+                  {mediaUrls.map((url, i) => (
+                    <img
+                      key={`${post.id}-media-${i}`}
+                      src={url}
+                      alt="Imagem do post"
+                      className="max-h-64 w-full rounded-lg object-cover"
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              );
+            })()}
 
             {/* Reactions */}
             <div className="mt-3">
