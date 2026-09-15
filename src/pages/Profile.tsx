@@ -22,11 +22,15 @@ import {
 
 export default function Profile() {
   const { userId } = useParams<{ userId: string }>();
-  const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
-
   const targetId = userId || user?.uid;
   const isOwnProfile = targetId === user?.uid;
+
+  // Admin pode editar o perfil de qualquer pessoa, não só o próprio — as
+  // regras do Firestore já liberam essa escrita para admin, então aqui é só
+  // desbloquear o botão e o formulário na tela.
+  const canEdit = isOwnProfile || isAdmin;
 
   const [profile, setProfile] = useState<UserProfile>(emptyProfile);
   const [displayName, setDisplayName] = useState("");
@@ -82,10 +86,10 @@ export default function Profile() {
   }, [targetId]);
 
   const handleSave = async () => {
-    if (!user || !isOwnProfile) return;
+    if (!user || !canEdit || !targetId) return;
     setSaving(true);
     try {
-      const ref = doc(firebaseDb, "users", user.uid);
+      const ref = doc(firebaseDb, "users", targetId);
       await updateDoc(ref, { profile: draft });
       setProfile(draft);
       setEditing(false);
@@ -170,13 +174,18 @@ export default function Profile() {
                 {editing ? draft.department : profile.department}
               </span>
             )}
+            {!isOwnProfile && editing && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Editando como admin o perfil de outra pessoa
+              </p>
+            )}
           </div>
-          {isOwnProfile && !editing && (
+          {canEdit && !editing && (
             <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setEditing(true)}>
               <Pencil className="h-3.5 w-3.5" /> Editar
             </Button>
           )}
-          {isOwnProfile && editing && (
+          {canEdit && editing && (
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>
                 <X className="h-4 w-4" />
