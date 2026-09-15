@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   signOut,
@@ -73,6 +74,7 @@ type AuthContextValue = {
 };
 
 type UserDocument = {
+  name?: unknown;
   completedLessons?: unknown;
   onboardingProgress?: unknown;
   role?: unknown;
@@ -98,6 +100,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(readStoredAccessToken);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [onboardingProgress, setOnboardingProgress] = useState<string[]>([]);
+  // Nome cadastrado no Firestore (users/{uid}.name). Pode ter sido editado
+  // manualmente pela pessoa ou por um admin — por isso não usamos mais
+  // user.displayName (que vem direto do Google) como fonte da verdade.
+  const [firestoreName, setFirestoreName] = useState<string | null>(null);
   const [role, setRole] = useState<UserRole>("user");
   const [subordinateIds, setSubordinateIds] = useState<string[]>([]);
   const [isAuthResolved, setIsAuthResolved] = useState(false);
@@ -118,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setCompletedLessons([]);
       setOnboardingProgress([]);
+      setFirestoreName(null);
       setRole("user");
       setSubordinateIds([]);
       setIsProfileLoading(false);
@@ -128,10 +135,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userDocumentReference = getUserDocumentReference(user.uid);
 
+    // Importante: não gravamos mais "name" aqui. Esse setDoc roda a cada
+    // login, e se sincronizasse o nome do Google a cada vez, qualquer nome
+    // editado manualmente (pela pessoa ou por um admin) seria apagado no
+    // próximo login. O nome do Google só é usado como valor inicial, lá
+    // embaixo, na criação do documento (primeiro acesso).
     void setDoc(
       userDocumentReference,
       {
-        name: user.displayName ?? null,
         email: user.email ?? null,
         avatarUrl: user.photoURL ?? null,
         lastLoginAt: new Date().toISOString(),
@@ -162,6 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = snapshot.data() as UserDocument;
         setCompletedLessons(normalizeStringArray(data.completedLessons));
         setOnboardingProgress(normalizeStringArray(data.onboardingProgress));
+        setFirestoreName(typeof data.name === "string" && data.name ? data.name : null);
         setRole(normalizeRole(data.role));
         setSubordinateIds(normalizeStringArray(data.subordinateIds));
         setIsProfileLoading(false);
@@ -178,7 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const result = await signInWithPopup(firebaseAuth, googleProvider);
-    const credential = (await import("firebase/auth")).GoogleAuthProvider.credentialFromResult(result);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
     if (credential?.accessToken) {
       setAccessToken(credential.accessToken);
       // Persistido para sobreviver a um refresh de página. Continua sendo um
@@ -238,7 +250,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile: user
       ? {
            id: user.uid,
-           name: user.displayName,
+           // Prioriza o nome salvo no Firestore (pode ter sido editado); só
+           // cai para o nome do Google enquanto o documento ainda carrega.
+           name: firestoreName ?? user.displayName,
            email: user.email,
            avatarUrl: user.photoURL,
            accessToken,
@@ -256,7 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOutUser,
     completeLesson,
     refreshAccessToken,
-  }), [accessToken, completeLesson, completedLessons, isAdmin, isGestor, isLoading, isOnboardingComplete, onboardingProgress, refreshAccessToken, role, signInWithGoogle, signOutUser, subordinateIds, user]);
+  }), [accessToken, completeLesson, completedLessons, firestoreName, isAdmin, isGestor, isLoading, isOnboardingComplete, onboardingProgress, refreshAccessToken, role, signInWithGoogle, signOutUser, subordinateIds, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
