@@ -14,10 +14,7 @@
  * exatamente como já fazia antes — não piora nada, só resolve o caso comum.
  */
 
-const GOOGLE_CLIENT_ID =
-  "
-GOOGLE_OAUTH_CLIENT_ID
- ";
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID ?? "";
 const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
 const GIS_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 
@@ -103,6 +100,7 @@ function getTokenClient(): TokenClient {
  */
 export async function requestFreshAccessToken(timeoutMs = 8000): Promise<string | null> {
   try {
+    if (!GOOGLE_CLIENT_ID) return null;
     await ensureGisScriptLoaded();
     const client = getTokenClient();
 
