@@ -24,7 +24,7 @@ import {
 
 import { firebaseDb } from "./firebase";
 
-export type QuickAccessCategory = "produtos" | "vendas";
+export type QuickAccessCategory = "produtos" | "vendas" | "todos";
 
 export type QuickAccessCard = {
 
@@ -154,7 +154,8 @@ export function subscribeToQuickAccessCards(
 
           external: !!data.external,
 
-          category: data.category === "vendas" ? "vendas" : "produtos",
+          category:
+            data.category === "vendas" ? "vendas" : data.category === "todos" ? "todos" : "produtos",
 
           order: typeof data.order === "number" ? data.order : 0,
 
