@@ -110,38 +110,7 @@ export function BirthdayBlock() {
 
         {loading ? (
           <div className="h-24 animate-pulse rounded-lg bg-muted/40" />
-        ) : today.length > 0 ? (
-          <ul className="space-y-3">
-            {today.map((person) => (
-              <li key={person.id} className="flex items-center gap-3">
-                <Avatar person={person} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground">{person.name}</p>
-                  <span className="mt-0.5 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                    🎉 Aniversário
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : upcoming.length > 0 ? (
-          <>
-            <p className="boarding-label mb-3">Próximos 15 dias</p>
-            <ul className="space-y-3">
-              {upcoming.map((person) => (
-                <li key={`${person.id}-${person.daysUntil}`} className="flex items-center gap-3">
-                  <Avatar person={person} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">{person.name}</p>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {formatBirthday(person.date.day, person.date.month)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
+        ) : today.length === 0 && upcoming.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Nenhum aniversário cadastrado ainda.{" "}
             <Link to="/perfil" className="story-link text-primary">
@@ -149,6 +118,45 @@ export function BirthdayBlock() {
             </Link>
             .
           </p>
+        ) : (
+          <>
+            {today.length > 0 && (
+              <div className="cards-visuals-group mb-2 space-y-3">
+                {today.map((person) => (
+                  <div key={person.id} className="flex items-center gap-3">
+                    <Avatar person={person} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">{person.name}</p>
+                      <span className="mt-0.5 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                        🎉 Aniversário
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {upcoming.length > 0 && (
+              <>
+                <p className={`boarding-label mb-3 ${today.length > 0 ? "mt-5" : ""}`}>
+                  Próximos 15 dias
+                </p>
+                <ul className="space-y-3">
+                  {upcoming.map((person) => (
+                    <li key={`${person.id}-${person.daysUntil}`} className="flex items-center gap-3">
+                      <Avatar person={person} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-foreground">{person.name}</p>
+                      </div>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {formatBirthday(person.date.day, person.date.month)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
         )}
       </section>
     </>
