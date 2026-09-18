@@ -32,7 +32,7 @@ export function GifPicker({ onSelect }: { onSelect: (gif: GifResult) => void }) 
   const [results, setResults] = useState<GifResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [errored, setErrored] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!open) return;
