@@ -158,10 +158,14 @@
     content: "";
     position: absolute;
     inset: 0;
+    /* Sombreado mais forte e mais alto: cobre toda a faixa onde o texto do
+       banner fica (título + subtítulo), então a foto por trás não compete
+       visualmente com o texto, seja qual for a foto usada. */
     background: linear-gradient(
       to top,
-      hsl(var(--primary) / 0.85) 0%,
-      hsl(var(--primary) / 0.45) 40%,
+      hsl(var(--primary) / 0.95) 0%,
+      hsl(var(--primary) / 0.75) 35%,
+      hsl(var(--primary) / 0.35) 60%,
       transparent 100%
     );
     pointer-events: none;
