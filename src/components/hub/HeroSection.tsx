@@ -1,5 +1,5 @@
 const HERO_IMAGE =
-  "https://www.gondwanabrasil.com.br/wp-content/uploads/2026/03/140-Albori-Gondwana-Ekoa-Park-Dezembro-2025-2-scaled.jpg";
+  "https://www.gondwanabrasil.com.br/wp-content/uploads/2026/09/IMG_3927-scaled.jpg";
 
 type HeroSectionProps = {
   userName: string;
