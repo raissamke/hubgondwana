@@ -13,7 +13,7 @@ export function HeroSection({ userName }: HeroSectionProps) {
       <img
         src={HERO_IMAGE}
         alt="Equipe Gondwana reunida no Ekoa Park"
-        className="h-[340px] w-full object-cover object-[center_20%] sm:h-[420px] lg:h-[480px]"
+        className="h-[340px] w-full object-cover object-[center_80%] sm:h-[420px] lg:h-[480px]"
         loading="eager"
       />
       <div className="absolute inset-0 z-10 flex flex-col justify-end p-6 sm:p-10 lg:p-14">
