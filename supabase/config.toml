@@ -1,1 +1,4 @@
 project_id = "pbzvoeayyiwimpovcagb"
+[functions.update-news-radar]
+
+verify_jwt = false
