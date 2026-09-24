@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import heic2any from "heic2any";
 import {
   addDoc,
   arrayRemove,
@@ -266,12 +267,39 @@ function PostComments({ postId }: { postId: string }) {
 
 type PendingImage = { file: File; previewUrl: string };
 
+function isHeicImage(file: File): boolean {
+  return (
+    file.type === "image/heic" ||
+    file.type === "image/heif" ||
+    /\.(heic|heif)$/i.test(file.name)
+  );
+}
+
+async function preparePostImage(file: File): Promise<File> {
+  if (!isHeicImage(file)) return file;
+
+  const converted = await heic2any({
+    blob: file,
+    toType: "image/jpeg",
+    quality: 0.9,
+  });
+  const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+  if (!jpegBlob) throw new Error("A conversão da foto HEIC não gerou uma imagem.");
+
+  const jpegName = file.name.replace(/\.(heic|heif)$/i, "") + ".jpg";
+  return new File([jpegBlob], jpegName, {
+    type: "image/jpeg",
+    lastModified: file.lastModified,
+  });
+}
+
 export function CommunityFeed() {
   const { profile, isAdmin } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [newText, setNewText] = useState("");
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const [pendingGifs, setPendingGifs] = useState<GifResult[]>([]);
+  const [isConvertingImages, setIsConvertingImages] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedPost, setExpandedPost] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -279,7 +307,7 @@ export function CommunityFeed() {
 
   const totalPendingMedia = pendingImages.length + pendingGifs.length;
 
-  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     if (files.length === 0) return;
@@ -290,19 +318,38 @@ export function CommunityFeed() {
       return;
     }
 
-    const accepted: PendingImage[] = [];
-    for (const file of files.slice(0, room)) {
-      if (!file.type.startsWith("image/")) {
-        toast({ title: `"${file.name}" não é uma imagem e foi ignorado.` });
-        continue;
+    setIsConvertingImages(true);
+    try {
+      const accepted: PendingImage[] = [];
+      for (const originalFile of files.slice(0, room)) {
+        if (!originalFile.type.startsWith("image/") && !isHeicImage(originalFile)) {
+          toast({ title: `"${originalFile.name}" não é uma imagem e foi ignorado.` });
+          continue;
+        }
+        if (originalFile.size > MAX_IMAGE_BYTES) {
+          toast({ title: `"${originalFile.name}" é maior que 8MB e foi ignorado.` });
+          continue;
+        }
+
+        try {
+          const file = await preparePostImage(originalFile);
+          if (file.size > MAX_IMAGE_BYTES) {
+            toast({ title: `"${originalFile.name}" ficou maior que 8MB após a conversão e foi ignorado.` });
+            continue;
+          }
+          accepted.push({ file, previewUrl: URL.createObjectURL(file) });
+        } catch (error) {
+          console.error("[CommunityFeed] erro ao converter HEIC", error);
+          toast({
+            title: `Não foi possível carregar "${originalFile.name}".`,
+            description: "Tente selecionar a foto novamente.",
+          });
+        }
       }
-      if (file.size > MAX_IMAGE_BYTES) {
-        toast({ title: `"${file.name}" é maior que 8MB e foi ignorado.` });
-        continue;
-      }
-      accepted.push({ file, previewUrl: URL.createObjectURL(file) });
+      setPendingImages((prev) => [...prev, ...accepted]);
+    } finally {
+      setIsConvertingImages(false);
     }
-    setPendingImages((prev) => [...prev, ...accepted]);
   };
 
   const removePendingImage = (index: number) => {
@@ -477,16 +524,16 @@ export function CommunityFeed() {
               size="sm"
               variant="ghost"
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isConvertingImages}
               onClick={() => fileInputRef.current?.click()}
             >
-              <ImagePlus className="h-4 w-4" />
-              Imagem
+              {isConvertingImages ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+              {isConvertingImages ? "Convertendo..." : "Imagem"}
             </Button>
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/*,.heic,.heif,image/heic,image/heif"
               multiple
               onChange={handleFilesSelected}
               className="hidden"
@@ -501,6 +548,7 @@ export function CommunityFeed() {
             onClick={() => void handleSubmitPost()}
             disabled={
               isSubmitting ||
+              isConvertingImages ||
               (!newText.trim() && pendingImages.length === 0 && pendingGifs.length === 0)
             }
           >
