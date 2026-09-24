@@ -627,7 +627,7 @@ export function CommunityFeed() {
                       key={`${post.id}-media-${i}`}
                       src={url}
                       alt="Imagem do post"
-                      className="max-h-64 w-full rounded-lg object-cover"
+                      className="h-auto w-full rounded-lg"
                       loading="lazy"
                     />
                   ))}
