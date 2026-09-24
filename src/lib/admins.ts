@@ -5,6 +5,7 @@ const FALLBACK_ROOT_ADMIN_EMAILS = [
   "marketing@gondwanabrasil.com.br",
   "camila@gondwanabrasil.com.br",
   "marina@gondwanabrasil.com.br",
+  "rh@gondwanabrasil.com.br",
 ] as const;
 
 let rootAdminEmails: readonly string[] = FALLBACK_ROOT_ADMIN_EMAILS;
@@ -16,7 +17,7 @@ onSnapshot(
     const emails = Array.isArray(data?.rootEmails)
       ? data!.rootEmails.filter((v: unknown): v is string => typeof v === "string")
       : [];
-    rootAdminEmails = emails.length > 0 ? emails : FALLBACK_ROOT_ADMIN_EMAILS;
+    rootAdminEmails = Array.from(new Set([...FALLBACK_ROOT_ADMIN_EMAILS, ...emails]));
   },
   () => {
     rootAdminEmails = FALLBACK_ROOT_ADMIN_EMAILS;
